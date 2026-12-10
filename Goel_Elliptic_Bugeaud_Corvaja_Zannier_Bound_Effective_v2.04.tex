@@ -1,0 +1,774 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+
+\hypersetup{
+  pdftitle={The elliptic Bugeaud-Corvaja-Zannier bound holds effectively},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\emergencystretch=3em
+\hyphenation{Vojta}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\hh}{\hat h}
+\newcommand{\nw}[1]{\|#1\|_w}
+\newcommand{\bw}{\varrho_w}
+\newcommand{\dF}{\operatorname{d}}
+\newcommand{\hgcd}{h_{\gcd}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\ord}{\operatorname{ord}}
+
+\title[The elliptic Bugeaud--Corvaja--Zannier bound]{The elliptic Bugeaud--Corvaja--Zannier bound holds effectively}
+\author{Dave Goel}
+\subjclass[2020]{Primary 11G50; Secondary 11G05, 11J97, 11B37, 14G05}
+\keywords{generalized greatest common divisors, elliptic curves, elliptic divisibility sequences, Vojta's conjecture, blowups, effective height bounds}
+
+\raggedbottom
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 10, 2026. This version: December 10, 2026.
+\end{center}
+\vspace{0.2\baselineskip}
+
+\begin{abstract}
+Building on the explicit Vojta inequality of Alp\"oge and an anonymous collaborator (2026), we prove, with an effective constant, the elliptic analogue of the Bugeaud--Corvaja--Zannier gcd bound: for any two elliptic divisibility sequences over $\Q$ whose generating pair has Zariski-dense multiples in the product of the curves, the logarithm of the gcd of their $n$th terms is at most $\varepsilon n^2 + C$ for every $\varepsilon > 0$. Silverman deduced this bound from Vojta's conjecture in 2005 and, in 2020, highlighted it as not known in Problem~225* of the European Mathematical Society Newsletter's \emph{Solved and Unsolved Problems} column. It follows from an effective generalized gcd bound across all number fields and degrees, with no exceptional set for curves not isogenous over $\bar\Q$. For isogenous curves, the exceptional set consists precisely of the elliptic curves through the origin whose projections are isogenies with degree sum below an explicit threshold.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+This paper proves, with an effective constant (isogenous curves included), the elliptic analogue of the gcd bound of Bugeaud, Corvaja and Zannier~\cite{BCZ03}, deduced by Silverman from Vojta's conjecture~\cite{Sil05} and highlighted as not known in Problem~225* of the European Mathematical Society Newsletter's \emph{Solved and Unsolved Problems} column~\cite{Sil20}. For elliptic curves $E_1, E_2$ over $\Q$ and a pair $(P_1, P_2)$ with Zariski-dense multiples, write $x_i(nP_i) = A_{n,i}/D_{n,i}^2$ in lowest terms; then for every rational $\varepsilon > 0$ one has $\log\gcd(D_{n,1}, D_{n,2}) \le \varepsilon n^2 + C$ for all $n \ge 1$, with $C$ effective, depending on $E_1, E_2, P_1, P_2$ and $\varepsilon$ (Corollary~\ref{cor:eds}). The scale $n^2$ is natural, since $\log D_{n,i}$ grows like $\hh(P_i)n^2$. It follows from an effective gcd bound in every degree, with no exceptional set for curves not isogenous over $\bar\Q$ (Theorem~\ref{thm:main}) and an exact one for isogenous curves (Theorem~\ref{thm:threshold} and Figure~\ref{fig:before-after}).
+
+The input is an explicit inequality of the shape of Vojta's conjecture for smooth projective varieties, announced in December 2026 by Alp\"oge and an anonymous collaborator~\cite{Alp26x}; its statement (not yet its proof) is posted as a Lean~4 file~\cite{Alp26}. Theorem~\ref{thm:main}, the bound in Theorem~\ref{thm:threshold} and Corollary~\ref{cor:eds}(a) use this inequality (Theorem~\ref{thm:vojta}); Theorem~\ref{thm:sharp}, the failure part of Theorem~\ref{thm:threshold} and Corollary~\ref{cor:eds}(b) do not, and need only Siegel's theorem and estimates at each place.
+
+\subsection{Greatest common divisors and Vojta's conjecture}
+Bugeaud, Corvaja and Zannier proved that for multiplicatively independent integers $a, b \ge 2$ and every $\varepsilon > 0$, one has $\log\gcd(a^n - 1, b^n - 1) \le \varepsilon n$ for all large $n$~\cite{BCZ03}, and Corvaja and Zannier extended this to $S$-units in number fields~\cite{CZ05}. These proofs use Schmidt's Subspace Theorem and are not effective. Silverman~\cite{Sil05} recast such statements geometrically: a greatest common divisor is a height relative to the exceptional divisor of a blowup, so Vojta's conjecture~\cite{Voj87, Voj98} for the blowup predicts that it is small; Yasufuku related Vojta's conjecture on blowups of $\PP^n$ to greatest common divisors and the $abc$ conjecture~\cite{Yas11}. Many of these predictions have since been proved for the multiplicative group, and more generally for integral points relative to numerically parallel divisors in the sense of~\cite{HL22} (divisors with numerically equivalent positive multiples), with Schmidt's Subspace Theorem or its extension by Ru and Vojta~\cite{RV20}; see~\cite{Gri20, HL22, Lev19, WY21, Xia24}.
+
+
+Assuming Vojta's conjecture, Silverman proved that for an abelian variety over $\Q$ of dimension at least two, the gcd height of a rational point $P$ relative to the origin is at most $\varepsilon h(P) + C$ outside a finite union of translates of nontrivial abelian subvarieties~\cite[Prop.~9]{Sil05}. For $E_1 \times E_2$ with $E_1, E_2$ not isogenous over $\bar\Q$ these translates are fibres $\{Q_1\} \times E_2$ and $E_1 \times \{Q_2\}$, on which the gcd height is bounded, so over $\Q$ Vojta's conjecture predicts the bound for all rational points. For $E \times E$ with $E$ without complex multiplication, he showed that the exceptional set lies in finitely many translates of explicit subgroups $\{(aT, bT)\}$, with $a^2 + b^2$ bounded in terms of $1/\varepsilon$~\cite[Thm.~3]{Sil05}. Over function fields, Silverman bounded common divisors of elliptic divisibility sequences~\cite{Sil04}; Ghioca, Hsia and Tucker proved an elliptic analogue of the Ailon--Rudnick theorem, a special case of which answers a conjecture of Silverman~\cite{GHT18}; and Barroero, Capuano and Turchet proved a function-field analogue of a conjecture of Silverman for abelian and split semiabelian varieties~\cite{BCT24}. In 2020 the elliptic case over number fields was still open: in Problem~225* of the EMS Newsletter's \emph{Solved and Unsolved Problems} column, Silverman wrote that for $E_1 \times E_2$ ``neither the Ailon--Rudnick question nor the analogue of the Bugeaud--Corvaja--Zannier limit is known, although the latter is a consequence of Vojta's conjecture applied to the blow-up of $E_1 \times E_2$ at the identity''~\cite{Sil20}.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[font=\scriptsize, x=3.5cm, y=3.5cm]
+  \tikzset{
+    torusB/.style={draw=black!55, fill=black!10, line width=0.65pt},
+    torusA/.style={draw=green!50!black, fill=green!16, line width=0.9pt},
+    cand/.style={black!60, dashed, line width=0.85pt},
+    transl/.style={black!45, densely dotted, line width=0.75pt},
+    axesmask/.style={white, line width=1.4pt},
+    axesline/.style={black!40, densely dotted, line width=0.5pt},
+    bndhold/.style={green!45!black, line width=0.85pt},
+    fail/.style={red!75!black, line width=1.9pt},
+    glue/.style={black!55, -{Latex[length=1.4mm, width=1.1mm]}, line width=0.45pt}
+  }
+  \node[font=\footnotesize, black!75] at (0.96, 0.87)
+    {Exceptional set on $E \times E$ ($E$ non-CM, $\varepsilon = 2/5$, so $2/\varepsilon = 5$)};
+
+  \begin{scope}
+    \node[font=\bfseries\small, anchor=south] at (0, 0.63) {BEFORE: Silverman (2005)};
+    \node[anchor=south, black!70] at (0, 0.53) {assuming Vojta's conjecture; ineffective, over $\Q$};
+    \draw[torusB] (-0.5,-0.5) rectangle (0.5,0.5);
+    \draw[axesmask] (-0.5,0) -- (0.5,0) (0,-0.5) -- (0,0.5);
+    \draw[axesline] (-0.5,0) -- (0.5,0) (0,-0.5) -- (0,0.5);
+    \draw[transl] (-0.5,-0.30) -- (0.30,0.5) (0.30,-0.5) -- (0.5,-0.30);
+    \draw[transl] (-0.5,0.32) -- (0.32,-0.5) (0.32,0.5) -- (0.5,0.32);
+    \draw[transl] (-0.40,-0.5) -- (0.10,0.5) (0.10,-0.5) -- (0.5,0.30) (-0.5,0.30) -- (-0.40,0.5);
+    \draw[cand] (-0.5,-0.5) -- (0.5,0.5);
+    \draw[cand] (-0.5,0.5) -- (0.5,-0.5);
+    \draw[cand] (-0.25,-0.5) -- (0.25,0.5) (0.25,-0.5) -- (0.5,0) (-0.5,0) -- (-0.25,0.5);
+    \draw[cand] (-0.5,-0.25) -- (0.5,0.25) (0,-0.5) -- (0.5,-0.25) (-0.5,0.25) -- (0,0.5);
+    \draw[cand] (-0.25,0.5) -- (0.25,-0.5) (0.25,0.5) -- (0.5,0) (-0.5,0) -- (-0.25,-0.5);
+    \draw[cand] (-0.5,0.25) -- (0.5,-0.25) (0,0.5) -- (0.5,0.25) (-0.5,-0.25) -- (0,-0.5);
+    \node[fill=black!10, inner sep=0.8pt, font=\scriptsize\bfseries, text=black!80] at (-0.18,0.08) {?};
+    \node[fill=black!10, inner sep=0.8pt, font=\scriptsize\bfseries, text=black!80] at (0.14,-0.38) {?};
+    \draw[glue] (-0.41,-0.5) -- (-0.34,-0.5);
+    \draw[glue] (-0.41,0.5) -- (-0.34,0.5);
+    \draw[glue] (-0.5,0.34) -- (-0.5,0.40); \draw[glue] (-0.5,0.38) -- (-0.5,0.44);
+    \draw[glue] (0.5,0.34) -- (0.5,0.40); \draw[glue] (0.5,0.38) -- (0.5,0.44);
+    \fill[black, draw=white, line width=0.5pt] (0,0) circle [radius=2.1pt];
+    \node[fill=black!10, inner sep=0.7pt, font=\scriptsize] at (0,-0.105) {$O$};
+    \node[below] at (0,-0.51) {$E$};
+    \node[left] at (-0.51,0) {$E$};
+    \node[anchor=north, align=center, black!75] at (0,-0.63)
+      {translates of 6 non-axis curves ($a^2{+}b^2 \le 5$)\\and fibres; which translates occur: unknown};
+  \end{scope}
+
+  \draw[-{Latex[length=2.4mm]}, line width=1.1pt, black!65] (0.68,0.0) -- (1.24,0.0);
+  \node[above, font=\scriptsize\bfseries, green!35!black] at (0.96,0.03) {This paper};
+
+  \begin{scope}[xshift=1.92*3.5cm]
+    \node[font=\bfseries\small, anchor=south, green!35!black] at (0, 0.63) {AFTER: This paper};
+    \node[anchor=south, green!35!black] at (0, 0.53) {effective, every number field $F$ (Theorem~\ref{thm:threshold})};
+    \draw[torusA] (-0.5,-0.5) rectangle (0.5,0.5);
+    \draw[axesmask] (-0.5,0) -- (0.5,0) (0,-0.5) -- (0,0.5);
+    \draw[axesline] (-0.5,0) -- (0.5,0) (0,-0.5) -- (0,0.5);
+    \draw[bndhold] (-0.25,-0.5) -- (0.25,0.5) (0.25,-0.5) -- (0.5,0) (-0.5,0) -- (-0.25,0.5);
+    \draw[bndhold] (-0.5,-0.25) -- (0.5,0.25) (0,-0.5) -- (0.5,-0.25) (-0.5,0.25) -- (0,0.5);
+    \draw[bndhold] (-0.25,0.5) -- (0.25,-0.5) (0.25,0.5) -- (0.5,0) (-0.5,0) -- (-0.25,-0.5);
+    \draw[bndhold] (-0.5,0.25) -- (0.5,-0.25) (0,0.5) -- (0.5,0.25) (-0.5,-0.25) -- (0,-0.5);
+    \draw[fail] (-0.5,-0.5) -- (0.5,0.5);
+    \draw[fail] (-0.5,0.5) -- (0.5,-0.5);
+    \draw[glue, green!45!black] (-0.41,-0.5) -- (-0.34,-0.5);
+    \draw[glue, green!45!black] (-0.41,0.5) -- (-0.34,0.5);
+    \draw[glue, green!45!black] (-0.5,0.34) -- (-0.5,0.40); \draw[glue, green!45!black] (-0.5,0.38) -- (-0.5,0.44);
+    \draw[glue, green!45!black] (0.5,0.34) -- (0.5,0.40); \draw[glue, green!45!black] (0.5,0.38) -- (0.5,0.44);
+    \fill[black, draw=white, line width=0.5pt] (0,0) circle [radius=2.1pt];
+    \node[fill=white, inner sep=0.7pt, font=\scriptsize] at (0,-0.105) {$O$};
+    \node[below, green!35!black] at (0,-0.51) {$E$};
+    \node[left, green!35!black] at (-0.51,0) {$E$};
+    \node[anchor=north, align=center, green!35!black] at (0,-0.63)
+      {effective bound holds on green (incl.\ $a^2{+}b^2{=}5$);\\no translates; fails \textcolor{red!75!black}{\textbf{only}} on 2 red curves};
+  \end{scope}
+\end{tikzpicture}
+
+\vspace{4pt}
+\begin{tikzpicture}[baseline]
+  \node[draw=black!20, fill=black!2, rounded corners=2pt, inner xsep=4pt, inner ysep=3.5pt, font=\scriptsize] {\tikz[baseline=-0.5ex]{\draw[black!55, fill=black!10, sharp corners] (0,-0.08) rectangle (0.22,0.08); \draw[black!60, dashed, line width=0.85pt] (0.34,0) -- (0.64,0);}~\textcolor{black!75}{prior conjectural ($a^2{+}b^2 \le 5$, translates)}\hspace{4pt}\tikz[baseline=-0.5ex]{\draw[green!50!black, fill=green!16, sharp corners] (0,-0.08) rectangle (0.22,0.08); \draw[green!45!black, line width=0.85pt] (0.34,0) -- (0.64,0);}~\textcolor{green!35!black}{proved effective (all $F$, incl.\ $a^2{+}b^2{=}5$)}\hspace{4pt}\tikz[baseline=-0.5ex]{\draw[red!75!black, line width=1.9pt] (0,0) -- (0.30,0);}~\textcolor{red!75!black}{exact failure ($a^2{+}b^2 < 5$)}};
+\end{tikzpicture}
+
+\vspace{3pt}
+{\scriptsize\textcolor{black!80}{\textbf{Non-isogenous $E_1, E_2$ over $\bar\Q$ (Thm.~\ref{thm:main}, Lem.~\ref{lem:genus1}):} no curves $\{(aT,bT)\}$ exist; the whole torus (off the axes) is green.}}
+\caption{Where the normalized gcd bound \eqref{eq:main} of Section~\ref{sec:main} holds and fails on $E \times E$ ($E$ without complex multiplication, $\varepsilon = 2/5$, so $2/\varepsilon = 5$). Each square sketches the real identity component $E(\mathbb{R})^0 \times E(\mathbb{R})^0$ with opposite edges identified and $O$ at the centre; the thin dotted cross marks the excluded axes $E \times \{O\}$ and $\{O\} \times E$ ($P_i = O$, outside \eqref{eq:main}). A subgroup $\{(aT, bT)\}$ ($\gcd(a,b)=1$, $ab \ne 0$) appears as a closed line of slope $b/a$ through $O$ with algebraic degree sum $\delta = a^2 + b^2$. \emph{Before}: assuming Vojta's conjecture, Silverman~\cite[Thm.~3]{Sil05} showed over $\Q$ (with no additive constant, $\varepsilon = 4\varepsilon_{\mathrm{Sil}}$, Remark~\ref{rem:folklore}) that the bound holds off finitely many translates of the subgroups with $a^2 + b^2 \le 5$---the six non-axis curves plus the axes $(1,0)$ and $(0,1)$, whose translates are fibres---without identifying the translates or giving an effective bound. \emph{After}: Theorem~\ref{thm:threshold}, from~\cite{Alp26}, proves the effective bound~\eqref{eq:main} across all number fields $F$ everywhere in green---including all translates, fibres, and the four boundary curves $a^2 + b^2 = 5$---failing only on the two bold red diagonals $\{(T,T)\}$ and $\{(T,-T)\}$ (over any $F$ with $\mathrm{rank}\,E(F) \ge 1$, hence always over finite extensions). For $E_1, E_2$ not isogenous over $\bar\Q$, no such curve exists (Lemma~\ref{lem:genus1}) and Theorem~\ref{thm:main} holds everywhere off the axes.}
+\label{fig:before-after}
+\end{figure}
+
+With the explicit Vojta inequality~\cite{Alp26} in place of Vojta's conjecture, Silverman's 2005 argument bounds the gcd height outside a proper Zariski-closed subset of the blowup of $E_1 \times E_2$ at the origin. Over $\Q$, Silverman treated that subset with Faltings' theorem, which is not effective; since that subset is a union of points and curves, Faltings' theorem for curves~\cite{Fal83} suffices there. The work here is to treat it effectively and in every degree: its curves of genus at least two by a second application of the explicit inequality, and its curves of genus one by an elementary computation at each place, which also finds the exceptional set exactly for isogenous curves.
+
+Let $E_1, E_2$ be elliptic curves over a number field $k$, given by integral short Weierstrass equations
+\begin{equation}\label{eq:weier}
+E_i : \ y_i^2 = x_i^3 + a_i x_i + b_i, \qquad a_i, b_i \in \OO_k, \qquad 4a_i^3 + 27 b_i^2 \neq 0,
+\end{equation}
+with origins $O_1, O_2$. For a number field $F \supseteq k$ and points $P_i \in E_i(F) \setminus \{O_i\}$, the \emph{generalized greatest common divisor} of $P_1$ and $P_2$ is
+\begin{equation}\label{eq:hgcd}
+\hgcd(P_1, P_2) := \frac{1}{[F:\Q]} \sum_{w \in M_F^0} \min\bigl(\log^+ \nw{x_1(P_1)},\ \log^+ \nw{x_2(P_2)}\bigr),
+\end{equation}
+where $M_F^0$ is the set of finite places of $F$ and $\nw{\cdot}$ is the normalized absolute value (Section~\ref{sec:heights}), with $\log^+ 0 := 0$. It measures the primes at which $P_1$ and $P_2$ both reduce to the origin. Over $F = \Q$, if $x_i(P_i) = A_i/D_i^2$ in lowest terms, then $\hgcd(P_1,P_2) = 2\log\gcd(D_1, D_2)$.
+
+Since $\hgcd(P_1,P_2) \le h(x_i(P_i))$ and $h(x_i(P_i)) = 2\hh(P_i) + O(1)$ for each $i$ (with $\hh$ the N\'eron--Tate height, normalized so that $\hh(P) = \frac12 h(x(P)) + O(1)$), the trivial bound is $\hgcd(P_1, P_2) \le 2\min(\hh(P_1), \hh(P_2)) + O(1) \le \hh(P_1)+\hh(P_2) + O(1)$. When $E_1 = E_2$ and $P_1 = P_2 = nQ$ with $Q$ of infinite order, the ratio $\hgcd(P_1, P_2)/(\hh(P_1) + \hh(P_2))$ tends to $1$ as $n \to \infty$ (Theorem~\ref{thm:sharp} for the diagonal), so any improvement must rule out isogenies (or exclude isogeny curves).
+
+
+\subsection{Main results}\label{sec:main}
+We write $D_F$ for the discriminant of a number field $F$, and
+\[
+\dF(F) := \frac{\log |D_F|}{[F:\Q]}
+\]
+for the logarithm of its root discriminant. All number fields lie in a fixed algebraic closure $\bar k$.
+
+\begin{theorem}\label{thm:main}
+Let $E_1, E_2$ be elliptic curves over a number field $k$ given by \eqref{eq:weier}, and assume $\Hom_{\bar k}(E_1, E_2) = 0$. Let $\varepsilon > 0$ be rational. There are explicitly computable constants $B^* \in \N$ and $C^* > 0$, depending only on $E_1, E_2, k$ and $\varepsilon$, such that for every number field $F \supseteq k$ and every pair $(P_1, P_2) \in (E_1(F) \setminus \{O_1\}) \times (E_2(F) \setminus \{O_2\})$,
+\begin{equation}\label{eq:main}
+\hgcd(P_1, P_2) \;\le\; \varepsilon\bigl(\hh(P_1) + \hh(P_2)\bigr) + C^* \bigl(\log (2[F:\Q])\bigr)^{B^*} \bigl(1 + \dF(F)\bigr).
+\end{equation}
+In particular, for every $r \ge 1$ and every $F \supseteq k$ with $[F:k] \le r$, \eqref{eq:main} holds with the second term replaced by $C^*_r(1 + \dF(F))$, where $C^*_r := C^*(\log(2r[k:\Q]))^{B^*}$. There is no exceptional set: \eqref{eq:main} holds for every pair with $P_1 \ne O_1$ and $P_2 \ne O_2$.
+\end{theorem}
+
+Theorem~\ref{thm:main} in fact bounds a larger height, which also counts archimedean closeness to the origin (Section~\ref{sec:blowup}).
+
+The non-isogeny hypothesis cannot be dropped, and without it we determine the optimal constant. Call an elliptic curve $\Gamma \subset (E_1 \times E_2)_{\bar k}$ through $(O_1, O_2)$ an \emph{isogeny curve} if it is neither $\{O_1\} \times E_2$ nor $E_1 \times \{O_2\}$. Such a curve is a subgroup, its projections $\alpha := \pi_1|_\Gamma$ and $\beta := \pi_2|_\Gamma$ are isogenies, and we put
+\[
+\delta(\Gamma) := \deg\alpha + \deg\beta \ \ge 2, \qquad \varepsilon_0(E_1, E_2) := \max_\Gamma \frac{2}{\delta(\Gamma)},
+\]
+the maximum over all isogeny curves, with $\varepsilon_0(E_1, E_2) := 0$ if there are none. Isogeny curves exist exactly when $\Hom_{\bar k}(E_1, E_2) \ne 0$; the graph of an isogeny $\phi$ is one, with $\delta = 1 + \deg\phi$.
+
+\begin{theorem}\label{thm:sharp}
+Let $E_1, E_2$ be elliptic curves over $k$ given by \eqref{eq:weier}, and let $\Gamma$ be an isogeny curve, with projections $\alpha$ and $\beta$, defined over a finite extension $k_\Gamma$ of $k$. There is an explicitly computable constant $C_\Gamma$ such that for every number field $F \supseteq k_\Gamma$ and every $T \in \Gamma(F)$ with $\alpha(T) \ne O_1$ and $\beta(T) \ne O_2$,
+\begin{equation}\label{eq:sharp}
+\hgcd\bigl(\alpha(T), \beta(T)\bigr) \le \frac{2}{\delta(\Gamma)}\Bigl(\hh\bigl(\alpha(T)\bigr) + \hh\bigl(\beta(T)\bigr)\Bigr) + C_\Gamma.
+\end{equation}
+If $T \in \Gamma(F)$ has infinite order for a number field $F \supseteq k_\Gamma$, then
+\[
+\lim_{n \to \infty} \frac{\hgcd\bigl(\alpha(nT), \beta(nT)\bigr)}{\hh(\alpha(nT)) + \hh(\beta(nT))} = \frac{2}{\delta(\Gamma)}.
+\]
+\end{theorem}
+
+\begin{theorem}\label{thm:threshold}
+Let $E_1, E_2$ be elliptic curves over $k$ given by \eqref{eq:weier}, and let $\varepsilon > 0$ be rational. Only finitely many isogeny curves $\Gamma$ have $\delta(\Gamma) < 2/\varepsilon$, and there are explicitly computable constants $B^* \in \N$ and $C^* > 0$, depending only on $E_1, E_2, k$ and $\varepsilon$, such that \eqref{eq:main} holds for every number field $F \supseteq k$ and every pair with $P_1 \ne O_1$ and $P_2 \ne O_2$ that lies on none of them. On each of them, \eqref{eq:main} fails along the multiples of any point of infinite order. In particular, \eqref{eq:main} holds for all pairs with $P_1 \ne O_1$ and $P_2 \ne O_2$ if and only if $\varepsilon \ge \varepsilon_0(E_1, E_2)$, and $\varepsilon_0(E_1, E_2)$ is computable.
+\end{theorem}
+
+So the union of the isogeny curves with $\delta(\Gamma) < 2/\varepsilon$ is the smallest Zariski-closed set outside which \eqref{eq:main} holds for all $F \supseteq k$: no translates and no other curves occur, and each of these curves is exceptional over a finite extension of its field of definition. Over a fixed field $F$, only the listed curves with $\Gamma(F)$ infinite are exceptional. Theorem~\ref{thm:main} is the case where there are no isogeny curves. For the graph of an isogeny $\phi$, Theorem~\ref{thm:sharp} gives the limit $2/(1+\deg\phi)$ along $(nP, \phi(nP))$ (Figure~\ref{fig:sharp}); since points of infinite order exist over a finite extension, \eqref{eq:main} then fails for $\varepsilon < 2/(1+\deg\phi)$ already in bounded degree. Theorem~\ref{thm:sharp} is close to folklore for graphs and for the subgroups $\{(aT, bT)\}$ of $E \times E$ (Remark~\ref{rem:folklore}). Its role here is to give Theorem~\ref{thm:threshold} the exact value $2/\delta(\Gamma)$ on every isogeny curve, including curves that are not graphs, on which $\delta(\Gamma)$ can be smaller than on every graph of the same pair (see the example below).
+
+For $E \times E$ with $E$ without complex multiplication, the isogeny curves are the subgroups $\{(aT, bT)\}$ with $\gcd(a, b) = 1$ and $ab \ne 0$, and $\delta = a^2 + b^2$; so $\varepsilon_0(E, E) = 1$, attained on the diagonal, and the trivial bound cannot be improved. Assuming Vojta's conjecture, Silverman showed over $\Q$ (with no additive constant) that the exceptional set lies in finitely many translates of the subgroups $\{(aT, bT)\}$ with $a^2 + b^2 \le 2/\varepsilon$ (including the axes $(1,0)$ and $(0,1)$, whose translates are the fibres)~\cite[Thm.~3]{Sil05}. For~\eqref{eq:main}, Theorem~\ref{thm:threshold} shows that among non-axis subgroups his list is exact except for its boundary case (over any field where $E$ has positive rank), and that neither the translates nor the fibres are exceptional (Remark~\ref{rem:folklore}).
+
+The optimal constant need not be attained on a graph: whenever $\alpha : E' \to E_1$ and $\beta : E' \to E_2$ are $2$-isogenies with different kernels and $E_1$ has no complex multiplication (so that every isogeny $E_1 \to E_2$ has degree $4n^2$, since the cyclic $\beta \circ \hat\alpha$ generates $\Hom_{\bar k}(E_1, E_2)$), the image of $(\alpha, \beta)$ has $\delta = 4$, while the graph of the cyclic $4$-isogeny $\beta \circ \hat\alpha$ has $\delta = 5$; so $\varepsilon_0(E_1, E_2) = 1/2$, not $2/5$. Non-isogeny over the base field is not enough for Theorem~\ref{thm:main}, as the following example shows.
+
+\begin{example}\label{ex:37a}
+Let $E_1 : y^2 = x^3 - 16x + 16$, a model of the curve \texttt{37.a1}, and let $E_2 : y^2 = x^3 - 400x + 2000$ be its quadratic twist by $5$. These curves are not isogenous over $\Q$, but $\phi(x,y) = (5x, 5\sqrt5\,y)$ is an isomorphism $\phi : E_1 \to E_2$ over $\Q(\sqrt5)$. For $P = (0,4) \in E_1(\Q)$, which has infinite order, Theorem~\ref{thm:sharp}, applied to the graph of $\phi$, gives $\hgcd(nP, \phi(nP)) / (\hh(nP) + \hh(\phi(nP))) \to 1$ over the quadratic field $\Q(\sqrt5)$ (Section~\ref{sec:sharp}).
+\end{example}
+
+\subsection{Elliptic divisibility sequences}\label{sec:eds}
+Over $\Q$, applied to the multiples of two points, Theorems~\ref{thm:main}, \ref{thm:sharp} and~\ref{thm:threshold} give the following.
+
+\begin{corollary}\label{cor:eds}
+Let $E_1, E_2$ be elliptic curves over $\Q$ given by \eqref{eq:weier}, and let $P_i \in E_i(\Q)$ be points of infinite order. Write $x_i(nP_i) = A_{n,i}/D_{n,i}^2$ in lowest terms with $D_{n,i} \ge 1$.
+\begin{enumerate}[label=(\alph*)]
+\item If the multiples of $(P_1, P_2)$ are Zariski dense in $E_1 \times E_2$ (for instance, if $E_1$ and $E_2$ are not isogenous over $\Q$), then for every rational $\varepsilon > 0$ there is an explicitly computable constant $C$ such that
+\[
+\log \gcd(D_{n,1}, D_{n,2}) \le \varepsilon n^2 + C \qquad\text{for all } n \ge 1.
+\]
+\item Otherwise the identity component $\Gamma$ of the Zariski closure of the multiples of $(P_1, P_2)$ is an isogeny curve, and
+\[
+\limsup_{n \to \infty} \frac{\log\gcd(D_{n,1}, D_{n,2})}{n^2} = \frac{\hh(P_1) + \hh(P_2)}{\delta(\Gamma)} > 0.
+\]
+\end{enumerate}
+\end{corollary}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=0.60cm, y=3.7cm, font=\scriptsize]
+  \fill[green!10] (0,0) rectangle (10.8,0.4);
+  \draw[black!70, -{Latex[length=1.6mm]}] (0,0) -- (12.6,0);
+  \node[below] at (5.5,-0.13) {$\delta(\Gamma) = \deg\alpha + \deg\beta$};
+  \draw[black!70, -{Latex[length=1.6mm]}] (0,0) -- (0,1.16);
+  \node[anchor=south west, inner sep=1pt] at (-0.1,1.17) {limiting ratio $\hgcd/(\hh(P_1)+\hh(P_2))$};
+  \draw[black!60] (-0.12,0) -- (0.12,0); \node[left] at (-0.12,0) {$0$};
+  \draw[black!60] (-0.12,0.4) -- (0.12,0.4); \node[left, yshift=-1.5pt] at (-0.12,0.4) {$2/5$};
+  \draw[black!60] (-0.12,0.5) -- (0.12,0.5); \node[left, yshift=1.5pt] at (-0.12,0.5) {$1/2$};
+  \draw[black!60] (-0.12,1) -- (0.12,1); \node[left] at (-0.12,1) {$1$};
+  \foreach \dd in {1,...,10} {
+    \draw[black!60] (\dd,-0.024) -- (\dd,0.024);
+    \pgfmathtruncatemacro{\del}{\dd+1}
+    \node[below] at (\dd,-0.024) {$\del$};
+  }
+  \draw[black!60] (11.05,-0.038) -- (11.25,0.038);
+  \draw[black!60] (11.25,-0.038) -- (11.45,0.038);
+  \node[below, align=center] at (12,-0.024) {not\\[-1pt]isogenous\\[-1pt]over $\bar\Q$};
+  \draw[black!70, line width=0.6pt] (0,0.4) -- (10.8,0.4);
+  \node[right, black!80] at (10.8,0.4) {$\varepsilon = 2/5$};
+  \draw[black!55, dashed, line width=0.7pt, domain=1:10.6, samples=60] plot (\x, {2/(1+\x)});
+  \foreach \dd in {1,2} {
+    \fill[red!75!black] (\dd,{2/(1+\dd)}) circle [radius=2.7pt];
+  }
+  \foreach \dd in {4,...,10} {
+    \draw[green!45!black, line width=0.95pt, fill=white] (\dd,{2/(1+\dd)}) circle [radius=2.6pt];
+  }
+  \fill[white] (3,0.5) circle [radius=5.2pt];
+  \fill[red!75!black] (3,0.5) circle [radius=2.7pt];
+  \draw[red!75!black, line width=0.85pt] (3,0.5) circle [radius=5.2pt];
+  \draw[red!75!black, line width=0.45pt] (3,0.425) -- (3,0.25);
+  \node[anchor=north, red!75!black] at (3,0.25) {also non-graph ($\delta{=}4$)};
+  \fill[green!45!black] (11.86,-0.022) rectangle (12.14,0.022);
+  \draw[black!55, dashed, line width=0.7pt] (4.7,1.06) -- (5.3,1.06);
+  \node[right] at (5.4,1.06) {Theorem~\ref{thm:sharp}: exact limit $2/\delta(\Gamma)$ on every isogeny curve};
+  \fill[red!75!black] (5.0,0.94) circle [radius=2.7pt];
+  \node[right, red!75!black] at (5.4,0.94) {above $\varepsilon$: exceptional ($\delta < 2/\varepsilon$, Theorem~\ref{thm:threshold})};
+  \fill[red!75!black] (5.0,0.82) circle [radius=2.7pt];
+  \draw[red!75!black, line width=0.85pt] (5.0,0.82) circle [radius=5.2pt];
+  \node[right, red!75!black] at (5.4,0.82) {also attained by a non-graph curve ($\delta = 4$, graphs $\delta \ge 5$)};
+  \draw[green!45!black, line width=0.95pt, fill=white] (5.0,0.70) circle [radius=2.6pt];
+  \node[right, green!35!black] at (5.4,0.70) {on or below $\varepsilon$: non-exceptional (Theorem~\ref{thm:threshold})};
+  \fill[green!45!black] (4.86,0.558) rectangle (5.14,0.602);
+  \node[right, green!35!black] at (5.4,0.58) {not isogenous over $\bar\Q$: $0$ over fixed $F$ (Theorem~\ref{thm:main})};
+\end{tikzpicture}
+\caption{The limiting ratio $2/\delta(\Gamma)$ along an isogeny curve $\Gamma$ (Theorem~\ref{thm:sharp}), shown at the same threshold $\varepsilon = 2/5$ as Figure~\ref{fig:before-after}. Curves strictly above the line ($\delta < 5$, filled red circles and ringed dot) form the exact exceptional set (Theorem~\ref{thm:threshold}); those on or below it ($\delta \ge 5$, open green circles, including the boundary $\delta = 5$) satisfy \eqref{eq:main}. Circles mark values attainable by isogeny graphs ($\delta = 1 + \deg\phi$, Remark~\ref{rem:folklore}); the ring around $\delta = 4$ highlights that this value (also attained by $3$-isogeny graphs) is achieved by a non-graph curve for a pair whose graphs all have $\delta \ge 5$ (giving $\varepsilon_0 = 1/2$, not $2/5$); the green square marks the limit $0$ over any fixed number field $F$ for curves not isogenous over $\bar\Q$ (Theorem~\ref{thm:main}).}
+\label{fig:sharp}
+\end{figure}
+
+The sequences $(D_{n,i})_{n \ge 1}$ are elliptic divisibility sequences, and Corollary~\ref{cor:eds} says that $\log\gcd(D_{n,1}, D_{n,2})/n^2 \to 0$, effectively, exactly when the multiples of $(P_1, P_2)$ are Zariski dense: this is the elliptic analogue of the Bugeaud--Corvaja--Zannier bound highlighted in Problem~225*~\cite{Sil20}, in Silverman's setting of a Zariski-dense cyclic subgroup of $E_1 \times E_2$, isogenous curves included. Assuming Vojta's conjecture, Silverman proved $\log D_{nP} \le \varepsilon n^2 + C$ for the abelian divisibility sequence of a point $P$ whose multiples are Zariski dense in an abelian variety over $\Q$ of dimension at least two~\cite[Prop.~9(b)]{Sil05}; there $D_{nP}$ is defined with the N\'eron model, and for $E_1 \times E_2$ it agrees with $\gcd(D_{n,1}, D_{n,2})$ up to a factor bounded independently of $n$, since the N\'eron model of $E_1 \times E_2$ is the product of those of $E_1$ and $E_2$, which agree with the models \eqref{eq:weier} outside finitely many primes. The Ailon--Rudnick question of Problem~225* remains open (Question~\ref{q:AR}). For curves not isogenous over $\bar\Q$, Theorem~\ref{thm:main} also gives the two-index form $\log\gcd(D_{m,1}, D_{n,2}) \le \varepsilon(m^2 + n^2) + C$ for all $m, n \ge 1$, the analogue of Silverman's Example~2 in~\cite{Sil05}.
+
+Figure~\ref{fig:before-after} and Table~\ref{tab:before-after} compare these results with earlier ones.
+
+
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}@{}}
+\toprule
+ & Before & After (this paper) \\
+\midrule
+$E_1, E_2$ not isogenous over $\bar\Q$ & Assuming Vojta's conjecture, for abelian varieties over $\Q$ ($\dim \ge 2$): $\hgcd \le \varepsilon h + C$ off translates of abelian subvarieties (for $E_1 \times E_2$: fibres); $C$ ineffective~\cite[Prop.~9]{Sil05}. Vojta's conjecture~\cite{Voj98} predicts bounded-degree bounds with a discriminant term and no explicit constants. & Effective bound \eqref{eq:main} from~\cite{Alp26}, with additive term explicit in $[F:\Q]$ and $\dF(F)$, across all number fields and degrees, with no exceptional set (Theorem~\ref{thm:main}). \\
+\addlinespace
+Two elliptic divisibility sequences & $\log\gcd \le \varepsilon n^2 + C$ assuming Vojta's conjecture~\cite[Prop.~9(b)]{Sil05}; highlighted as not known in the EMS Newsletter's \emph{Solved and Unsolved Problems} column (Problem~225*~\cite{Sil20}). Without Vojta's conjecture, only $O(n^2)$ over number fields (function-field analogues~\cite{BCT24, GHT18, Sil04}). & Effective bound $\log\gcd \le \varepsilon n^2 + C$ for every pair with Zariski-dense multiples, isogenous curves included, from~\cite{Alp26}; otherwise an explicit positive $\limsup$ (Corollary~\ref{cor:eds}). \\
+\addlinespace
+Isogenous pairs & For $E \times E$ (non-CM), over $\Q$ (no additive constant), assuming Vojta's conjecture: exceptional set contained in finitely many translates of $\{(aT, bT)\}$ with $a^2+b^2 \le 2/\varepsilon$ (our normalization, including the axes)~\cite[Thm.~3]{Sil05}. & Any $E_1, E_2$, every degree: exact limit $2/\delta(\Gamma)$ on every isogeny curve $\Gamma$ (Theorem~\ref{thm:sharp}, elementary; folklore on graphs and $E \times E$); with~\cite{Alp26}, exact exceptional set $\{\Gamma : \delta(\Gamma) < 2/\varepsilon\}$, no translates (Theorem~\ref{thm:threshold}). \\
+\bottomrule
+\end{tabular}
+\vspace{6pt}
+\caption{What was known and what is proved here (using~\cite{Alp26} for the upper bounds).}
+\label{tab:before-after}
+\end{table}
+
+\subsection{The input and the method}
+The explicit Vojta inequality of~\cite{Alp26}, recalled in Section~\ref{sec:vojta}, bounds heights outside an explicitly described proper Zariski-closed set, for points of every degree, with constants that are explicit (if very large) functions of the presentation of the variety.
+
+We apply it to the blowup $X$ of $E_1 \times E_2$ at $(O_1, O_2)$, whose canonical divisor is the exceptional curve $E_X$. This gives \eqref{eq:main} outside an explicit proper closed subset $Z \subset X$. The work is to remove $Z$ in every degree. The components of $Z$ are points, which contribute a constant; curves of genus one, which by the non-isogeny hypothesis are horizontal or vertical fibres, on which the gcd height is bounded outright; and curves of genus at least two, on which a second application of the explicit Vojta inequality, now on the curve, bounds the height of all points of every degree. Apart from $E_X$, which carries no pair with $P_1 \ne O_1$ and $P_2 \ne O_2$, rational curves do not occur. Over a fixed field, Faltings' theorem~\cite{Fal83} leaves only finitely many points on the curves of genus at least two, though not effectively; in higher degree such curves can carry infinitely many points, which is why the second application is needed. For isogenous curves the genus-one components may also be translates of isogeny curves that miss the origin, on which the gcd height is bounded, or isogeny curves themselves; on the latter, an elementary comparison at each finite place shows that the gcd height is the finite part of the height of a Weierstrass coordinate, which identifies the exceptional set exactly. Throughout, the comparison between the gcd height and Silverman's blowup height is exact at the finite places (Lemma~\ref{lem:weil}).
+
+\subsection{Organization}
+Section~\ref{sec:heights} fixes normalizations and states the explicit Vojta inequality. Section~\ref{sec:blowup} studies the blowup and the gcd height. Section~\ref{sec:proof} proves Theorem~\ref{thm:main}, Section~\ref{sec:sharp} proves Theorems~\ref{thm:sharp} and~\ref{thm:threshold} and Corollary~\ref{cor:eds}, and Section~\ref{sec:discussion} discusses the discriminant term, higher-dimensional analogues and open questions. Appendix~\ref{app:formal} matches our notation to~\cite{Alp26} and proves Lemma~\ref{lem:present}, and Appendix~\ref{app:charts} constructs the explicit charts and moduli on the blowup.
+
+\section{Heights and the explicit Vojta inequality}\label{sec:heights}
+
+\subsection{Places and heights}
+Let $F$ be a number field with set of places $M_F = M_F^\infty \sqcup M_F^0$. For $w \in M_F^\infty$ coming from an embedding $\iota : F \hookrightarrow \mathbb{C}$, put $|x|_w := |\iota(x)|$ and $\nw{x} := |x|_w^{d_w}$, where $d_w = 1$ if $w$ is real and $d_w = 2$ if $w$ is complex. For $w \in M_F^0$ with prime $\mathfrak{p}_w$, put $\nw{x} := N\mathfrak{p}_w^{-\ord_{\mathfrak p_w}(x)}$ and $\log N(w) := \log N\mathfrak{p}_w$; set $\log N(w) := 0$ for $w \in M_F^\infty$. Then $\prod_{w} \nw{x} = 1$ for $x \in F^\times$. The absolute logarithmic height of $(x_0 : \dots : x_n) \in \PP^n(F)$ is
+\[
+h(x_0 : \dots : x_n) = \frac{1}{[F:\Q]} \sum_{w \in M_F} \log \max_j \nw{x_j},
+\]
+and $h(x) := h(1 : x)$ for $x \in F$.
+
+For a positive integer $N$ and $w \in M_F$, put $\bw(N) := \max(\nw{N}, \nw{N}^{-1})$. Thus $\bw(N) = N^{d_w}$ at archimedean places and $\bw(N) = N\mathfrak{p}_w^{\ord_{\mathfrak p_w}(N)}$ at finite places. If $N_1 \mid N_2$ then $\bw(N_1) \le \bw(N_2)$ at every place, $\bw(N_1N_2) = \bw(N_1)\bw(N_2)$, and
+\begin{equation}\label{eq:sumbeta}
+\sum_{w \in M_F} \log \bw(N) = [F:\Q]\log N + \log N_{F/\Q}(N) = 2[F:\Q]\log N.
+\end{equation}
+The explicit Vojta inequality measures local error terms by these integers $\bw(N)$.
+
+\subsection{Presentations and Weil functions with explicit modulus}\label{sec:presentation}
+Let $V$ be a smooth projective geometrically integral variety of dimension $d$ over $k$, with function field $k(V)$. Let $K$ be a canonical divisor, $D$ a reduced divisor with normal crossings, and $A$ a big divisor on $V$. The explicit Vojta inequality needs these data in a concrete form, a presentation: affine charts, local equations of $K$, $D$ and $A$, a top form and sections of $mA$. Its constants depend on the presentation only through one integer, its size, and on the local heights only through an integer modulus.
+
+\begin{definition}\label{def:presentation}
+A \emph{presentation} $\Delta$ of $(V; K, D, A)$ consists of:
+\begin{enumerate}[label=(\roman*)]
+\item an affine open cover $V = U_0 \cup \dots \cup U_q$ by nonempty opens and, for each $i$, nonzero functions $t_i = (t_{i,1}, \dots, t_{i,s})$ that generate $\OO(U_i)$ as a $k$-algebra;
+\item a transcendence basis $\tau = (\tau_1, \dots, \tau_d)$ of $k(V)/k$ taken among the $t_{0,j}$, where the $t_{0,j}$ generate $k(V)$ as a field over $\Q$ (for instance, $t_0$ contains a primitive element of $k$);
+\item a function $\varphi \in k(V)^\times$ with $K = \operatorname{div}(\varphi\, d\tau_1 \wedge \dots \wedge d\tau_d)$;
+\item local equations $\kappa_i, h_i, \ell_i$ of $K$, $D$, $A$ on $U_i$;
+\item an integer $m \ge 1$ and functions $\sigma_0 \ne 0, \sigma_1, \dots, \sigma_d$ with $\operatorname{div}(\sigma_j) + mA \ge 0$ and $\sigma_1/\sigma_0, \dots, \sigma_d/\sigma_0$ algebraically independent over $k$.
+\end{enumerate}
+We say $\Delta$ has \emph{size} $g$ if $q + s \le g$, $m \le g$, and every function $f$ listed in (i)--(v) satisfies $H(f, \tau) = 0$ for some nonzero $H \in \Z[X, T_1, \dots, T_d]$ of total degree at most $g$ whose coefficients have absolute values summing to at most $2^g$. For $e \ge 0$, the \emph{exceptional set} $Z_\Delta(e)$ is the union of $\Supp K \cup \Supp D \cup \Supp A$, the complements $V \setminus U_i$, the support of $\operatorname{div}(\sigma_0)$, and the supports of $\operatorname{div}(H(\tau))$ for the finitely many nonzero $H \in \Z[T_1, \dots, T_d]$ of total degree at most $e$ with coefficients summing in absolute value to at most $2^e$.
+\end{definition}
+
+Each $Z_\Delta(e)$ is a proper Zariski-closed subset of $V$, and it is explicit once $\Delta$ is. It contains every curve $H(\tau) = 0$ with $H$ of degree and height at most $e$; for the tower-sized $e$ of Theorem~\ref{thm:vojta} these include many curves of genus at least two, which is why Section~\ref{sec:proof} must treat such curves.
+
+\begin{definition}\label{def:modulus}
+A \emph{local height} on $V$ is a function $\lambda$ assigning a real number $\lambda_w(P)$ to every number field $F \supseteq k$, point $P \in V(F)$ and place $w \in M_F$, which vanishes for all but finitely many $w$. Its height and truncated counting function relative to a finite set $S \subset M_k$ (where $w \nmid S$ means that $w$ lies over no place in $S$) are
+\[
+h_\lambda(P) := \frac{1}{[F:\Q]}\sum_{w \in M_F} \lambda_w(P), \qquad N^{(1)}_{S}(\lambda, P) := \frac{1}{[F:\Q]}\sum_{w \nmid S} \min\bigl(\lambda_w(P), \log N(w)\bigr).
+\]
+Let $\Xi \in \{K, D, A\}$ with local equations $e_i$ on $U_i$, and let $M, N \ge 1$ be integers. We say $\lambda$ has \emph{modulus $N$ at level $M$} for $\Xi$ if
+\[
+\bigl|\lambda_w(P) + \log \nw{e_i(P)}\bigr| \le \log \bw(N)
+\]
+whenever $P \in (U_i \setminus \Supp \Xi)(F)$ and $\nw{t_{i,j}(P)} \le \bw(M)$ for all $j$.
+\end{definition}
+
+Thus a modulus bounds the error term of $\lambda$ explicitly, by $\log\bw(N)$, on the part of each chart where the coordinates are at most $\bw(M)$; a local height with a modulus at every level is a Weil function for $\Xi$. By \eqref{eq:sumbeta}, two local heights that differ by at most $\log\bw(N)$ at every place have heights differing by at most $2\log N$.
+
+\subsection{The explicit Vojta inequality}\label{sec:vojta}
+Define $\operatorname{tw}(0, x) = x$ and $\operatorname{tw}(j+1, x) = 2^{\operatorname{tw}(j, x)}$, and put
+\[
+G(g) := \operatorname{tw}\bigl(5, 10^{16}(g+1)^5\bigr), \qquad \mathcal{T}(b, j) := \operatorname{tw}\bigl(3, (j+2)^{2^{2\cdot 10^{15}(b+1)^5}}\bigr).
+\]
+
+\begin{theorem}[Alp\"oge and an anonymous collaborator~\cite{Alp26}]\label{thm:vojta}
+Let $(V; K, D, A)$ be as in Section~\ref{sec:presentation}, let $\Delta$ be a presentation of size $g$, let $0 < \varepsilon \le 1$, and let $\lambda_K, \lambda_D, \lambda_A$ be local heights with a common modulus $N$ at level $G(g)!$ for $K$, $D$, $A$. Put $W := (8 + \varepsilon)\log N + 2\bigl(\log 2 + \sum_{v \in S} \log N(v)\bigr)$ for a finite set $S \subset M_k$. Let $F \supseteq k$ be a number field and $P \in V(F)$. If $B = \mathcal{T}(g, \lfloor \varepsilon^{-1}\rfloor)$ and $P \notin Z_\Delta(\max(G(g), B))$, then
+\[
+h_{\lambda_K}(P) + h_{\lambda_D}(P) \le N^{(1)}_S(\lambda_D, P) + \varepsilon\, h_{\lambda_A}(P) + 2^B (B + W) \bigl(\log(2[F:\Q])\bigr)^B \bigl(1 + \dF(F)\bigr).
+\]
+\end{theorem}
+
+This is the case $\varepsilon \le 1$ of the explicit Vojta inequality of~\cite{Alp26}, written in the notation above; Appendix~\ref{app:formal} gives the dictionary. Theorem~\ref{thm:vojta} has the shape of Vojta's conjecture with truncated counting function~\cite{Voj98}, with explicit constants but a weaker discriminant term, whose coefficient grows with the degree $[F:\Q]$. On $\PP^1$ with $D = [0] + [1] + [\infty]$ it gives an effective form of the $abc$ conjecture for algebraic numbers of every degree, and on curves of genus at least two effective height bounds for algebraic points (compare Lemma~\ref{lem:curve}); both appear among the results stated in~\cite{Alp26}. The statement in~\cite{Alp26} also has a variant for fields of bounded degree, which we do not need. We take $D$ to be the zero divisor (so $\lambda_D = 0$ and $N^{(1)}_S = 0$) and $S = \emptyset$. Two features matter. The exceptional set is explicit, so it can be analysed; and the error term depends on $F$ only through $\log[F:\Q]$ and $\dF(F)$, which is what lets the bound cover every degree.
+
+To apply Theorem~\ref{thm:vojta} one needs a presentation and a modulus. For the surface $X$ of Section~\ref{sec:blowup} we write both down by hand (Proposition~\ref{prop:X}). For the curves met in Section~\ref{sec:proof} we use the following general fact.
+
+\begin{lemma}\label{lem:present}
+Let $(V; K, D, A)$ be as in Section~\ref{sec:presentation}, with $V \subset \PP^n_k$, the divisors given by explicit equations, and $A$ effective. Then one can compute a presentation $\Delta$ of $(V; K, D, A)$, of some size $g$, with $\sigma_0 = 1$, together with a constant $M_0$ and local heights $\lambda_K, \lambda_D, \lambda_A$ with the following property: for every $M \ge 1$ one can compute $N(M)$ such that the three local heights have modulus $N(M)$ at level $M$. For every $F$ and $P \in V(F)$ and every $w$ there is a chart $U_i \ni P$ with $\nw{t_{i,j}(P)} \le \bw(M_0)$ for all $j$, and $\lambda_{\Xi,w}(P) = -\log\nw{e_i(P)}$ for the least such $i$ when $P \notin \Supp \Xi$, while $\lambda_{\Xi,w}(P) = 0$ when $P \in \Supp \Xi$.
+\end{lemma}
+
+\begin{proof}
+See Appendix~\ref{app:formal}. In outline: cover $V$ by charts $U_i = V \cap \{\Theta_i \ne 0\}$ for forms $\Theta_i$ of positive degree, with $t_i$ the ratios $X^\alpha/\Theta_i$ of degree zero; then $t_i$ generates $\OO(U_i)$. The cover, the local equations, $\varphi$ and $\sigma$ are found by a search whose every step is a finite Gr\"obner-basis test, and the search stops because a valid choice exists. A relation $\sum_j c_j \Theta_j/X_a^{\deg \Theta_j} = 1$ on each standard affine piece gives $M_0$, and the transition units $e_i/e_j$ written as polynomials in $t_i, t_j$ give $N(M)$ by the triangle and ultrametric inequalities.
+\end{proof}
+
+\section{The blowup and the gcd height}\label{sec:blowup}
+
+Let $E_1, E_2$ be as in \eqref{eq:weier}, let $\pi : X \to E_1 \times E_2$ be the blowup at $(O_1, O_2)$, and let $E_X = \pi^{-1}(O_1, O_2) \cong \PP^1$ be the exceptional curve. For $P_i \in E_i(F) \setminus \{O_i\}$ write $\tilde P := \pi^{-1}(P_1, P_2)$.
+
+Let $S_9 = \{Z_1, X_1, Y_1\} \otimes \{Z_2, X_2, Y_2\}$ be the nine products of homogeneous coordinates, and $S_8 = S_9 \setminus \{Y_1Y_2\}$. The set $S_9$ spans the very ample bundle $\mathcal L = \OO(3O_1) \boxtimes \OO(3O_2)$, and $S_8$ generates $\mathcal{I}_{(O_1,O_2)} \otimes \mathcal L$ at every point: near the origin, with $\varpi_i = X_i/Y_i$ and $s_i = Z_i/Y_i$, one has $s_i = \varpi_i^3(1 - a_i\varpi_is_i - b_is_i^2)^{-1}$, and $S_8/(Y_1Y_2)$ generates $(\varpi_1, \varpi_2)$. Hence $\pi^*S_8$ generates $\pi^*\mathcal L(-E_X)$, and for $Q \in (X \setminus E_X)(F)$,
+\begin{equation}\label{eq:lambdaE}
+\lambda_{E,w}(Q) := \log \max_{s \in S_9} \nw{(s/\rho)(Q)} - \log \max_{s \in S_8} \nw{(s/\rho)(Q)}
+\end{equation}
+(for any local frame $\rho$ of $\pi^*\mathcal L$; and $\lambda_{E,w} := 0$ on $E_X$) is a Weil function for $E_X$. For $P_i \in E_i(F) \setminus \{O_i\}$, the height $h_{E_X}(\tilde P) := \frac{1}{[F:\Q]}\sum_w \lambda_{E,w}(\tilde P)$ is, up to a bounded function, Silverman's generalized gcd height of $(P_1,P_2)$ relative to $(O_1,O_2)$~\cite[\S2]{Sil05}. By Lemma~\ref{lem:weil}(1) below, $\hgcd(P_1,P_2)$ is exactly twice the finite-place part of $h_{E_X}(\tilde P)$.
+
+\begin{lemma}\label{lem:weil}
+Let $P_i \in E_i(F) \setminus \{O_i\}$. For $v \in M_k^\infty$ put $C_{i,v} := 1 + |a_i|_v + |b_i|_v$ and
+\[
+C_\infty := \frac{2}{[k:\Q]}\sum_{v \in M_k^\infty} d_v \log\bigl(16 (C_{1,v}C_{2,v})^{3/2}\bigr).
+\]
+\begin{enumerate}[label=(\arabic*)]
+\item At every finite place $w$, $\lambda_{E,w}(\tilde P) = \tfrac12 \min\bigl(\log^+\nw{x_1(P_1)}, \log^+\nw{x_2(P_2)}\bigr)$.
+\item At every archimedean place $w$ above $v$,
+\[
+0 \le \lambda_{E,w}(\tilde P) \le \tfrac12\min\bigl(\log^+\nw{x_1(P_1)}, \log^+\nw{x_2(P_2)}\bigr) + d_w\log\bigl(16(C_{1,v}C_{2,v})^{3/2}\bigr).
+\]
+\item Consequently $\hgcd(P_1, P_2) \le 2h_{E_X}(\tilde P) \le h(x_i(P_i)) + C_\infty$ for $i = 1, 2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+On the affine part take $\rho = Z_1Z_2$. Then the numerator in \eqref{eq:lambdaE} is $\log(\Lambda_{1,w}\Lambda_{2,w})$ with $\Lambda_{i,w} = \max(1, \nw{x_i}, \nw{y_i})$, and the denominator is the maximum of $\nw{f(P_1)g(P_2)}$ over $f \in \{1, x_1, y_1\}$, $g \in \{1, x_2, y_2\}$, $(f,g) \ne (y_1, y_2)$.
+
+(1) Let $w$ be finite and $\xi_i = \nw{x_i(P_i)}$, $\zeta_i = \nw{y_i(P_i)}$. Since $a_i, b_i$ are integral, the ultrametric inequality applied to $y_i^2 = x_i^3 + a_ix_i + b_i$ gives $\zeta_i = \xi_i^{3/2}$ if $\xi_i > 1$, and $\zeta_i \le 1$ if $\xi_i \le 1$. If $\xi_1, \xi_2 > 1$, the denominator is $\max(\zeta_1\xi_2, \xi_1\zeta_2)$ and
+\[
+\lambda_{E,w} = \log\frac{\zeta_1\zeta_2}{\max(\zeta_1\xi_2, \xi_1\zeta_2)} = \log\min\bigl(\xi_1^{1/2}, \xi_2^{1/2}\bigr).
+\]
+If $\xi_1 > 1 \ge \xi_2$, the numerator $\zeta_1$ is attained by $f = y_1, g = 1$, so $\lambda_{E,w} = 0$; the case $\xi_2 > 1 \ge \xi_1$ is symmetric, and if $\xi_1, \xi_2 \le 1$ both terms are $0$.
+
+(2) The lower bound holds since $S_8 \subset S_9$. For the upper bound let $\xi_i = |x_i(P_i)|_w$ and $\zeta_i = |y_i(P_i)|_w$, and write $C_i = C_{i,v}$. If $\xi_i \ge 2C_i$ then $\frac12 \xi_i^{3/2} \le \zeta_i \le 2\xi_i^{3/2}$; otherwise $\max(1, \xi_i, \zeta_i) \le 4C_i^{3/2}$. Let $R$ be the ratio of the numerator to the denominator, so that $\lambda_{E,w} = d_w\log R$. If $\xi_1 \ge 2C_1$ and $\xi_2 \ge 2C_2$, compare with the term $\max(\zeta_1\xi_2, \xi_1\zeta_2)$ of the denominator: $R \le 8\min(\xi_1, \xi_2)^{1/2}$. If $\xi_1 \ge 2C_1$ and $\xi_2 < 2C_2$, compare with the term $\zeta_1$: $R \le 16C_2^{3/2}$; symmetrically $R \le 16C_1^{3/2}$ if $\xi_1 < 2C_1$ and $\xi_2 \ge 2C_2$. If $\xi_1 < 2C_1$ and $\xi_2 < 2C_2$, compare with $1$: $R \le 16(C_1C_2)^{3/2}$. In all four cases $R \le 16(C_1C_2)^{3/2}\min(\max(1,\xi_1), \max(1,\xi_2))^{1/2}$, and raising to the power $d_w$ gives (2).
+
+(3) Sum (1) and (2) over all places; for each $v \in M_k^\infty$, $\sum_{w \mid v} d_w = [F:k]d_v$. The first inequality holds because the archimedean terms are nonnegative, and the second because $\min(\cdot, \cdot) \le \log^+\nw{x_i(P_i)}$.
+\end{proof}
+
+\begin{remark}\label{rem:gap}
+The two heights in Lemma~\ref{lem:weil}(3) can differ by an unbounded amount. Take $k = \Q$ and, for large integers $n$, $P_i = (n, \sqrt{n^3 + a_in + b_i})$ over the totally real field $F = \Q(\sqrt{n^3 + a_1n + b_1}, \sqrt{n^3 + a_2n + b_2})$, of degree at most $4$. Then $x_i(P_i) = n$ is an integer, so $\hgcd(P_1,P_2) = 0$, while $\lambda_{E,w}(\tilde P) = \frac12\log n + O(1)$ at each archimedean place and $2h_{E_X}(\tilde P) = \log n + O(1)$. Theorem~\ref{thm:main} bounds the larger height $2h_{E_X}$ (Section~\ref{sec:proof}).
+\end{remark}
+
+\begin{proposition}\label{prop:X}
+Let $K = E_X$, $D = 0$ and $A = \pi^*(\{O_1\} \times E_2 + E_1 \times \{O_2\})$. There is an explicit presentation $\Delta_X$ of $(X; K, D, A)$ with five charts and $\sigma = (1, x_1, x_2)$, $m = 2$, \mbox{$\tau = (x_1, x_2)$}, $\varphi = 1/(y_1y_2)$, of an explicitly computable size $g$. With $\lambda_K = \lambda_E$, $\lambda_D = 0$ and $\lambda_{A,w} = \frac12\log\max(1, \nw{x_1}) + \frac12\log\max(1,\nw{x_2})$ off $\Supp A$ (and $0$ on $\Supp A$), these local heights have the common modulus
+\[
+N_A(M) := 4(1+\bar a_1)^2(1+\bar a_2)^2(1+\bar b_1)^4(1+\bar b_2)^4 M^4
+\]
+at every level $M$, where $\bar a_i, \bar b_i$ are the least integers $\ge 1$ with $|a_i|_v \le \bar a_i$ and $|b_i|_v \le \bar b_i$ for every $v \in M_k^\infty$.
+\end{proposition}
+
+The proof, which writes down the five charts, is in Appendix~\ref{app:charts}. The hypotheses of Theorem~\ref{thm:vojta} hold for $(X; K, D, A)$: $K = E_X$ is canonical, since $K_X = \pi^*K_{E_1\times E_2} + E_X$ and $K_{E_1 \times E_2} = 0$ (explicitly, $K = \operatorname{div}(\varphi\,dx_1\wedge dx_2)$, Appendix~\ref{app:charts}); $D = 0$ has normal crossings; and $A$ is big, because the polar divisors of $x_1$ and $x_2$ on $X$ are $2\pi^*(\{O_1\} \times E_2)$ and $2\pi^*(E_1 \times \{O_2\})$, both at most $2A$, so the monomials $x_1^ax_2^b$ with $a + b \le n$ are $(n+1)(n+2)/2$ linearly independent sections of $2nA$.
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+Let $\varepsilon > 0$ be rational and put $\varepsilon' := \min(\varepsilon/2, 1/2)$. We bound $2h_{E_X}(\tilde P)$, which suffices by Lemma~\ref{lem:weil}(3).
+
+\subsection{Step 1: the surface}
+Apply Theorem~\ref{thm:vojta} to $X$, with the presentation $\Delta_X$ and the local heights of Proposition~\ref{prop:X}, modulus $N := N_A(G(g)!)$, $S = \emptyset$ and $\varepsilon'$. Put $B := \mathcal{T}(g, \lfloor 1/\varepsilon'\rfloor)$ and $Z := Z_{\Delta_X}(\max(G(g), B))$. For $\tilde P \notin Z$,
+\[
+h_{E_X}(\tilde P) \le \varepsilon' h_{\lambda_A}(\tilde P) + 2^B(B+W)\bigl(\log(2[F:\Q])\bigr)^B\bigl(1 + \dF(F)\bigr).
+\]
+Here $h_{\lambda_A}(\tilde P) = \frac12 h(x_1(P_1)) + \frac12h(x_2(P_2)) \le \hh(P_1) + \hh(P_2) + c(E_1) + c(E_2)$, where $c(E_i)$ is the explicit constant of Silverman~\cite[Thm.~1.1]{Sil90} bounding $\frac12 h(x(P)) - \hh(P)$ on $E_i$. Multiplying by $2$ gives \eqref{eq:main} for $\tilde P \notin Z$.
+
+\subsection{Step 2: the exceptional set}
+The set $Z$ is an explicit proper closed subset of $X$. By primary decomposition over $k$ we compute a finite extension $k'/k$ and the geometrically irreducible components of $Z$ over $k'$: finitely many points and curves. Let $\tilde P = \pi^{-1}(P_1,P_2) \in Z$ with $P_i \ne O_i$, and let $C$ be a component containing it.
+
+\emph{(a) $C \subset E_X \cup \Supp A$.} Impossible, since $P_1 \ne O_1$ and $P_2 \ne O_2$.
+
+\emph{(b) $C$ is a point $Q$.} Then $(P_1,P_2) = \pi(Q)$ is a fixed pair, and $2h_{E_X}(Q) \le h(x_1(P_1)) + C_\infty$ is a constant.
+
+For a curve $C \not\subset E_X$, let $C' = \pi(C) \subset E_1 \times E_2$ and let $\nu : \tilde C \to C'$ be the normalization (effectively computable via~\cite{GP08}), of genus $g_C$.
+
+\emph{(c) $g_C = 0$.} Impossible: an abelian surface contains no rational curves.
+
+\emph{(d) $g_C = 1$.} We first classify the genus-one curves.
+
+\begin{lemma}\label{lem:genus1}
+If $\Hom_{\bar k}(E_1, E_2) = 0$, every irreducible curve of geometric genus one in $(E_1 \times E_2)_{\bar k}$ is a fibre $\{Q_1\} \times E_2$ or $E_1 \times \{Q_2\}$.
+\end{lemma}
+
+\begin{proof}
+The map from the normalization, an elliptic curve, to $E_1 \times E_2$ is a translate of a homomorphism~\cite[\S4]{Mum70}, so the curve is a translate of an elliptic subgroup $E' \subset E_1 \times E_2$. If both projections of $E'$ were nonzero they would be isogenies, and the dual of the first followed by the second would be a nonzero isogeny $E_1 \to E' \to E_2$. So one projection is zero.
+\end{proof}
+
+If $C' = \{Q_1\} \times E_2$ with $Q_1 \ne O_1$, Lemma~\ref{lem:weil}(3) with $i = 1$ gives $2h_{E_X}(\tilde P) \le h(x_1(Q_1)) + C_\infty$, a constant independent of $F$ and $P_2$; the other fibres are symmetric, and fibres through $O_i$ contain no relevant points.
+
+\emph{(e) $g_C \ge 2$.} The finitely many singular points of $C'$ contribute constants as in (b). For the others we use the following lemma.
+
+\begin{lemma}\label{lem:curve}
+Let $\tilde C$ be a smooth projective curve of genus at least $2$ over a number field $k'$, given by explicit equations, and let $f \in k'(\tilde C)$ be nonconstant. There are explicitly computable $B_C \in \N$, $c_1, c_2 > 0$ and a finite set $\Sigma \subset \tilde C(\bar k)$ such that for every number field $F' \supseteq k'$ and every $Q \in \tilde C(F') \setminus \Sigma$,
+\[
+h(f(Q)) \le c_1 \bigl(\log(2[F':\Q])\bigr)^{B_C}\bigl(1 + \dF(F')\bigr) + c_2.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\omega$ be a nonzero regular differential and $K_{\tilde C} = \operatorname{div}(\omega)$, a canonical divisor which is effective of degree $2g_C - 2 \ge 2$; it is big, since $\dim H^0(\tilde C, mK_{\tilde C}) = (2m-1)(g_C-1)$ for $m \ge 2$. By Lemma~\ref{lem:present} with $D = 0$ and $A = K_{\tilde C}$ we obtain a presentation of some size $g'$ and a local height $\lambda$ for $K_{\tilde C}$ with modulus $N := N(G(g')!)$ at level $G(g')!$. Theorem~\ref{thm:vojta} with $\lambda_K = \lambda_A = \lambda$, $\lambda_D = 0$, $S = \emptyset$, $\varepsilon = 1/2$ and $B_C := \mathcal{T}(g', 2)$ gives $h_\lambda(Q) \le \frac12 h_\lambda(Q) + \mathrm{err}(F')$, that is $h_\lambda(Q) \le 2\,\mathrm{err}(F')$, for $Q \notin Z_{\tilde C} := Z_\Delta(\max(G(g'), B_C))$, a finite set since $\tilde C$ is a curve; here $\mathrm{err}(F') = 2^{B_C}(B_C + W)(\log(2[F':\Q]))^{B_C}(1 + \dF(F'))$, with $W$ as in Theorem~\ref{thm:vojta} for this modulus, $\varepsilon = 1/2$ and $S = \emptyset$.
+
+It remains to compare $h(f(Q))$ with $h_\lambda(Q)$. Let $(f)_\infty$ be the polar divisor of $f$, of degree $d_f \ge 1$, and let $m_C := \lceil (d_f + 2g_C)/(2g_C - 2)\rceil$. Then $\deg(m_CK_{\tilde C} - (f)_\infty) \ge 2g_C$, so $|m_CK_{\tilde C} - (f)_\infty|$ is base-point free; let $(s_j)_j$ be a basis. Each $s_j$ and $fs_j$ is a section of $m_CK_{\tilde C}$ (since $\operatorname{div}(f) \ge -(f)_\infty$ and $\operatorname{div}(s_j) \ge (f)_\infty - m_CK_{\tilde C}$), hence a polynomial in the chart coordinates times $\kappa_i^{-m_C}$. Bounding these polynomials on the chart part where the coordinates are at most $\bw(M_0)$ gives an integer $N_1$ with $\nw{u(Q)} \le \nw{\kappa_i(Q)}^{-m_C}\bw(N_1)$ for $u \in \{s_j, fs_j\}$, where $U_i$ is the least chart of Lemma~\ref{lem:present} for $(Q, w)$, so that $\lambda_w(Q) = -\log\nw{\kappa_i(Q)}$. Choose $j_0$ with $s_{j_0}(Q) \ne 0$ (for $Q \notin \Supp K_{\tilde C} \cup \Supp (f)_\infty$ the value $s_{j_0}(Q)$ is finite). By the product formula and \eqref{eq:sumbeta},
+\[
+h(f(Q)) = \frac{1}{[F':\Q]}\sum_w \log\max\bigl(\nw{s_{j_0}(Q)}, \nw{f(Q)s_{j_0}(Q)}\bigr) \le m_C h_\lambda(Q) + 2\log N_1.
+\]
+Take $\Sigma = Z_{\tilde C} \cup \Supp K_{\tilde C} \cup \Supp (f)_\infty$.
+\end{proof}
+
+Lemma~\ref{lem:curve}, a consequence of Theorem~\ref{thm:vojta}, is an effective Mordell theorem in every degree. As noted after Theorem~\ref{thm:vojta}, a bound of this kind is also among the statements of~\cite{Alp26} (for plane models, with $\log|D_F|$ in place of $\dF(F)$); we derive it from Theorem~\ref{thm:vojta} so that the paper uses a single input and the error term keeps the form $(\log(2[F:\Q]))^{B}(1 + \dF(F))$.
+
+Apply Lemma~\ref{lem:curve} to $\tilde C$ over $k'$ with $f = x_1\circ\nu$, which is nonconstant since otherwise $C'$ would be a fibre of genus one. For $(P_1,P_2) \in C'$ smooth with $P_i \in E_i(F)$, the lift $Q$ lies in $\tilde C(F')$ with $F' = Fk'$. The finitely many points of $\Sigma$ give constants, and otherwise
+\[
+2h_{E_X}(\tilde P) \le h(x_1(P_1)) + C_\infty \le c_1\bigl(\log(2[F':\Q])\bigr)^{B_C}\bigl(1+\dF(F')\bigr) + c_2 + C_\infty.
+\]
+
+\subsection{Step 3: changing the field}
+We return from $F' = Fk'$ to $F$. Since $[F':F] \le [k':k]$,
+\[
+\log(2[F':\Q]) \le \Bigl(1 + \frac{\log[k':k]}{\log 2}\Bigr)\log(2[F:\Q]).
+\]
+For the discriminant, let $\mathfrak P$ be a prime of $F'$ above primes $\mathfrak p$ of $F$, $\mathfrak q$ of $k'$ and $p$ of $\Q$. The ring of integers of the completion $k'_{\mathfrak q}$ is monogenic over $\Z_p$, say $\Z_p[\gamma]$~\cite[Ch.~III, \S6]{Ser79}. If $f_\gamma$ and $g_\gamma$ are the minimal polynomials of $\gamma$ over the completion $F_{\mathfrak p}$ and over $\Q_p$, then $f_\gamma \mid g_\gamma$, so the local different of $F'_{\mathfrak P}/F_{\mathfrak p}$ divides $f_\gamma'(\gamma)$ (as $F'_{\mathfrak P} = F_{\mathfrak p}(\gamma)$), which divides $g_\gamma'(\gamma)$, which generates the different of $k'_{\mathfrak q}/\Q_p$. By the tower law for differents, the different of $F'/\Q$ divides the product of the differents of $F/\Q$ and $k'/\Q$ extended to $F'$, so $|D_{F'}|$ divides $|D_F|^{[F':F]}|D_{k'}|^{[F':k']}$, and
+\[
+\dF(F') \le \dF(F) + \dF(k') \le \bigl(1 + \dF(k')\bigr)\bigl(1 + \dF(F)\bigr).
+\]
+
+\subsection{Step 4: the constants}
+Let $B^*$ be the maximum of $B$ and the finitely many $B_C$. Since $\log(2[F:\Q]) \ge \log 2$, each term $(\log(2[F:\Q]))^b$ with $b \le B^*$ is at most $(\log 2)^{-B^*}(\log(2[F:\Q]))^{B^*}$. Collecting the bound of Step~1 and the constants of Step~2 into one constant $C^*$ proves \eqref{eq:main} for every pair. If $[F:k] \le r$ then $\log(2[F:\Q]) \le \log(2r[k:\Q])$, which gives the bounded-degree form. This proves Theorem~\ref{thm:main}. \qed
+
+
+\section{Isogeny curves}\label{sec:sharp}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharp}]
+Fix a short Weierstrass model $y^2 = x^3 + a_\Gamma x + b_\Gamma$ of $\Gamma$ over $k_\Gamma$, with $a_\Gamma, b_\Gamma$ integral, origin $(O_1, O_2)$ and coordinate $x_\Gamma$. Since $(\alpha, \beta)$ is the inclusion of $\Gamma$, $\ker\alpha \cap \ker\beta = \{O\}$.
+
+\emph{Rational functions.} Since $\alpha$ commutes with $[-1]$, $x_1 \circ \alpha = p_\alpha(x_\Gamma)/q_\alpha(x_\Gamma)$ with coprime $p_\alpha, q_\alpha \in k_\Gamma[t]$; the function has a double pole at $O$ and at each point of $\ker\alpha$, so $\deg p_\alpha = \deg\alpha$, $\deg q_\alpha = \deg\alpha - 1$, and the roots of $q_\alpha$ are the $x_\Gamma(R)$ with $R \in \ker\alpha \setminus \{O\}$. Likewise $x_2 \circ \beta = p_\beta(x_\Gamma)/q_\beta(x_\Gamma)$. The polynomials $q_\alpha$ and $q_\beta$ are coprime: a common root $x_\Gamma(R) = x_\Gamma(R')$ with $R \in \ker\alpha$, $R' \in \ker\beta$ gives $R' = \pm R \in \ker\alpha \cap \ker\beta$. So there are explicit $\theta_\alpha, \theta_\beta \in k_\Gamma[t]$ with $\theta_\alpha q_\alpha + \theta_\beta q_\beta = 1$.
+
+\emph{Local comparison.} Let $S_\Gamma$ be the finite set of finite places $v$ of $k_\Gamma$ at which a coefficient of $p_\alpha, q_\alpha, p_\beta, q_\beta, \theta_\alpha, \theta_\beta$ is not integral, or a leading coefficient of $p_\alpha, q_\alpha, p_\beta, q_\beta$ is not a unit. Let $w$ be a finite place of $F$ above $v$, let $|\cdot|$ be the absolute value on $F_w$ extending the $p$-adic absolute value of $\Q_p$ ($|p| = 1/p$), and put $\xi = x_\Gamma(T)$ and $\mu_w(T) := \min(\log^+|x_1(\alpha(T))|, \log^+|x_2(\beta(T))|)$. If $v \notin S_\Gamma$, then $\mu_w(T) = \log^+|\xi|$: for $|\xi| > 1$ the leading terms dominate, so $|x_1(\alpha(T))| = |x_2(\beta(T))| = |\xi|$; for $|\xi| \le 1$, $1 = |\theta_\alpha(\xi)q_\alpha(\xi) + \theta_\beta(\xi)q_\beta(\xi)| \le \max(|q_\alpha(\xi)|, |q_\beta(\xi)|)$ forces $|q_\alpha(\xi)| = 1$ or $|q_\beta(\xi)| = 1$, and then $|x_1(\alpha(T))| \le 1$ or $|x_2(\beta(T))| \le 1$. If $v \in S_\Gamma$, let $R_v \ge \max(1, |\mathrm{lc}(q_\alpha)/\mathrm{lc}(p_\alpha)|, |\mathrm{lc}(q_\beta)/\mathrm{lc}(p_\beta)|)$ be such that the leading term of each of $p_\alpha, q_\alpha, p_\beta, q_\beta$ strictly dominates at every $|\xi| > R_v$. For $|\xi| > R_v$, $\mu_w(T) - \log|\xi|$ is the smaller of $\log|\mathrm{lc}(p_\alpha)/\mathrm{lc}(q_\alpha)|$ and $\log|\mathrm{lc}(p_\beta)/\mathrm{lc}(q_\beta)|$; for $|\xi| \le R_v$, one has $0 \le \log^+|\xi| \le \log R_v$, and the identity $\theta_\alpha q_\alpha + \theta_\beta q_\beta = 1$ bounds $\max(|q_\alpha(\xi)|, |q_\beta(\xi)|)$ below, so $\mu_w(T)$ is bounded above. In both cases $|\mu_w(T) - \log^+|\xi|| \le c_v$ for an explicit $c_v$ that depends only on $v$, not on $F$, $w$ or $T$.
+
+\emph{Summing.} With $\nw{\cdot} = |\cdot|^{n_w}$, $n_w = [F_w : \Q_p]$, $n_v := [k_{\Gamma,v} : \Q_p]$ and $\sum_{w \mid v} n_w = [F:k_\Gamma]\,n_v$, the definition \eqref{eq:hgcd} gives
+\begin{equation}\label{eq:hfin}
+\Bigl|\hgcd\bigl(\alpha(T), \beta(T)\bigr) - h_{\mathrm{fin}}(x_\Gamma(T))\Bigr| \le \frac{1}{[k_\Gamma:\Q]}\sum_{v \in S_\Gamma} n_v c_v, \quad h_{\mathrm{fin}}(x) := \frac{1}{[F:\Q]}\sum_{w \in M_F^0}\log^+\nw{x},
+\end{equation}
+a bound independent of $F$.
+
+\emph{Upper bound.} Since the archimedean terms $\log^+\nw{x}$ are nonnegative, $h_{\mathrm{fin}}(x_\Gamma(T)) \le h(x_\Gamma(T)) \le 2\hh_\Gamma(T) + 2c(\Gamma)$, with $c(\Gamma)$ Silverman's explicit constant for $\Gamma$ as in Step~1 of Section~\ref{sec:proof}~\cite[Thm.~1.1]{Sil90}, uniformly over all algebraic points. As $\hh(\alpha(T)) = \deg\alpha\,\hh_\Gamma(T)$ and $\hh(\beta(T)) = \deg\beta\,\hh_\Gamma(T)$, this gives \eqref{eq:sharp}.
+
+\emph{Limit.} Let $T$ have infinite order; then $nT \notin \ker\alpha \cup \ker\beta$ for all $n \ge 1$. By \eqref{eq:hfin}, $\hgcd(\alpha(nT), \beta(nT)) = h(x_\Gamma(nT)) - h_\infty(nT) + O(1)$, where $h_\infty$ is the archimedean part of $h(x_\Gamma)$. By Siegel's theorem, in the form given in~\cite[Ch.~IX, \S3]{Sil09}, $h_\infty(nT) = o(n^2)$, while $h(x_\Gamma(nT)) = 2n^2\hh_\Gamma(T) + O(1)$ with $\hh_\Gamma(T) > 0$. Dividing by $\hh(\alpha(nT)) + \hh(\beta(nT)) = \delta(\Gamma) n^2 \hh_\Gamma(T)$ gives the limit $2/\delta(\Gamma)$.
+\end{proof}
+
+For the graph of $\phi$, $\alpha = \mathrm{id}$ and $q_\alpha = 1$, and the proof reduces to a comparison of $x_1$ with $x_2 \circ \phi$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:threshold}]
+\emph{Finiteness.} An isogeny curve with $\delta(\Gamma) < 2/\varepsilon$ has both projections of degree less than $2/\varepsilon$; there are finitely many such, and they can be listed with V\'elu's formulas (no bound from~\cite{MW90} is needed here).
+
+\emph{Failure on the listed curves.} Let $\Gamma$ be an isogeny curve with $\delta(\Gamma) < 2/\varepsilon$, and $T$ a point of infinite order on it over a finite extension of $k_\Gamma$ (for instance a point with $x_\Gamma \in k_\Gamma$ of height larger than $2c(\Gamma)$, over a quadratic extension, has $\hh_\Gamma > 0$). By the limit in Theorem~\ref{thm:sharp}, which is $2/\delta(\Gamma) > \varepsilon$, the pairs $(\alpha(nT), \beta(nT))$, all defined over one number field, violate \eqref{eq:main}. (In particular, every such $\Gamma$ is forced into the exceptional set $Z$ of Step~1 below.) Applied to a curve with $2/\delta(\Gamma) = \varepsilon_0(E_1, E_2)$, this gives the ``only if''.
+
+\emph{The bound off the listed curves.} We follow Section~\ref{sec:proof}, bounding $\hgcd \le 2h_{E_X}$ (Lemma~\ref{lem:weil}(3)). Step~1 does not use the non-isogeny hypothesis, nor do parts (a), (b), (c) and (e) of Step~2, Step~3 and Step~4. In part (d), the proof of Lemma~\ref{lem:genus1} shows without that hypothesis that $C'$ is a translate $\Gamma_0 + P^0$ of an elliptic subgroup $\Gamma_0$, and there are three cases. (Here $C'$, $\Gamma_0$ and $P^0$ are defined over a finite extension $k'$ of $k$; as in Step~3 we work over $Fk'$, which changes neither $\hgcd$ nor $\hh$, and the constants stay uniform in $F$.)
+\begin{enumerate}[label=(\roman*)]
+\item $\Gamma_0$ is $\{O_1\} \times E_2$ or $E_1 \times \{O_2\}$: then $C'$ is a fibre, treated as in Section~\ref{sec:proof}.
+\item $(O_1, O_2) \notin C'$: with $\alpha, \beta$ the projections of $\Gamma_0$ and $C' = \Gamma_0 + P^0$, $P^0 = (P^0_1, P^0_2)$, the points of $C'$ are $(\alpha(T) + P^0_1, \beta(T) + P^0_2)$ with $T \in \Gamma_0$, and the functions $f_1 = x_1(\alpha(T) + P^0_1)$ and $f_2 = x_2(\beta(T) + P^0_2)$ on $\Gamma_0$ have no common pole. Let $\mathcal U_0 = \{Z_0 \ne 0\}$ and $\mathcal U_1 = \{Y_0 \ne 0\}$ be the affine charts of a Weierstrass model $[X_0 : Y_0 : Z_0]$ of $\Gamma_0$ with integral coefficients ($\mathcal U_1$ contains the origin, a pole of $f_1$ if $P^0_1 = O_1$). The polar divisors of $f_1$ and $f_2$ are disjoint, so on each $\mathcal U_j$ the ideals of their polar divisors are comaximal, and a Gr\"obner-basis computation as in Appendix~\ref{app:formal}~\cite{GTZ88, GP08} gives regular functions $\theta_{1,j}, \theta_{2,j}$ on $\mathcal U_j$ with $\theta_{1,j} + \theta_{2,j} = 1$ and $\theta_{1,j}f_1$, $\theta_{2,j}f_2$ regular on $\mathcal U_j$. At a place where all these functions have integral coefficients, every point of $\Gamma_0(F_w)$ lies in a chart with integral coordinates; there one of $|\theta_{1,j}|, |\theta_{2,j}|$ equals $1$, so $|f_1| \le 1$ or $|f_2| \le 1$, and the minimum in \eqref{eq:hgcd} is $0$. At the finitely many other places the same identity, as in the step $|\xi| \le R_v$ above, bounds it by $n_wc'_v$. Summing as in \eqref{eq:hfin}, $\hgcd$ is bounded on $C'$ by a constant independent of $F$.
+\item $(O_1, O_2) \in C'$: then $P^0 \in \Gamma_0$, so $C' = \Gamma_0$ is an isogeny curve. If $\delta(\Gamma_0) < 2/\varepsilon$ it is one of the listed curves, whose points are excluded. Otherwise $2/\delta(\Gamma_0) \le \varepsilon$, and \eqref{eq:sharp} gives $\hgcd(P_1, P_2) \le \frac{2}{\delta(\Gamma_0)}(\hh(P_1) + \hh(P_2)) + C_{\Gamma_0} \le \varepsilon(\hh(P_1) + \hh(P_2)) + C_{\Gamma_0}$.
+\end{enumerate}
+Case (iii) uses only $2/\delta(\Gamma_0) \le \varepsilon$. If $\varepsilon \ge \varepsilon_0(E_1, E_2)$ no curve is listed, which gives the ``if'', with the threshold $\varepsilon = \varepsilon_0(E_1, E_2)$ included. In Theorem~\ref{thm:threshold} the bound is proved for $\hgcd$, not for the larger height $2h_{E_X}$ (cases~(ii) and~(iii) treat finite places only).
+
+\emph{Computing $\varepsilon_0(E_1, E_2)$.} Every homomorphism $E_1 \to E_2$ over $\bar k$ is defined over $L = k(E_1[3], E_2[3])$~\cite{Sil92}, and over $L$ Masser and W\"ustholz bound the least degree $d_0$ of an isogeny effectively~\cite{MW90}; listing the isogenies from $E_1$ of degree up to that bound (V\'elu's formulas) decides whether $\Hom_{\bar k}(E_1, E_2) \ne 0$ and finds an isogeny of degree $d_0$. Its graph has $\delta = 1 + d_0$. An isogeny curve with $\delta(\Gamma) \le 1 + d_0$ has both projections of degree at most $d_0$, so it is the image of a pair of isogenies $E' \to E_1$, $E' \to E_2$ of degree at most $d_0$ from one of finitely many curves $E'$, all of which can be listed. The largest $2/\delta$ among them is $\varepsilon_0(E_1, E_2)$.
+\end{proof}
+
+\begin{remark}\label{rem:folklore}
+Two cases of Theorem~\ref{thm:sharp} are folklore. For the graph of an isogeny $\phi$ the upper bound is the trivial bound $\hgcd(P, \phi(P)) \le h(x_1(P)) + O(1)$, and the limit follows from Siegel's theorem, since $\phi$ maps the kernel of reduction into the kernel of reduction at every prime of good reduction; for $\phi = [m]$ on $E \times E$ this is $D_n \mid D_{mn}$, where $x(nP) = A_n/D_n^2$ in lowest terms. For a subgroup $\{(aT, bT)\}$ of $E \times E$ with $\gcd(a, b) = 1$ and $ab \ne 0$ (and $D_n$ now defined by $T$), strong divisibility gives $\gcd(D_{an}, D_{bn}) = D_n$, since at each prime one of $a, b$ is a unit and multiplication by it preserves the valuation on the kernel of reduction; Siegel's theorem then gives the limit $2/(a^2+b^2)$. Theorem~\ref{thm:sharp} extends this to every isogeny curve, such as the curve of Section~\ref{sec:main} with $\deg\alpha = \deg\beta = 2$, with the identity $\theta_\alpha q_\alpha + \theta_\beta q_\beta = 1$ of its proof in place of $\gcd(a, b) = 1$, and with a constant uniform in the degree.
+
+Silverman's Theorem~3 in~\cite{Sil05} uses another normalization: writing $x(P) = A_P/D_P^2$ in lowest terms and $H(P) = \max(|A_P|, D_P^2)$, his constant $\varepsilon_{\mathrm{Sil}}$ bounds $\gcd(D_P, D_Q)$ by $(H(P)H(Q))^{\varepsilon_{\mathrm{Sil}}}$, and Silverman's subgroups are those with $a^2 + b^2 \le 1/(2\varepsilon_{\mathrm{Sil}})$. Since $\varepsilon = 4\varepsilon_{\mathrm{Sil}}$ in the normalization of \eqref{eq:main}, the condition reads $a^2 + b^2 \le 2/\varepsilon$. By Theorem~\ref{thm:threshold}, for \eqref{eq:main} each non-axis subgroup ($ab \ne 0$) is exceptional exactly when $a^2 + b^2 < 2/\varepsilon$ (over any field where $E$ has a point of infinite order), so the boundary case $a^2 + b^2 = 2/\varepsilon$, the fibres, and all translates are not exceptional for \eqref{eq:main}.
+\end{remark}
+
+\begin{proof}[Proof of Corollary~\ref{cor:eds}]
+Over $\Q$, since $x_i(nP_i) = A_{n,i}/D_{n,i}^2$ in lowest terms, $\log^+\|x_i(nP_i)\|_p = 2\ord_p(D_{n,i})\log p$, so $\hgcd(nP_1, nP_2) = 2\log\gcd(D_{n,1}, D_{n,2})$; and $\hh(nP_i) = n^2\hh(P_i)$.
+
+(a) If $(nP_1, nP_2)$ lay on an isogeny curve $\Gamma$ for some $n \ge 1$, every multiple of $(P_1, P_2)$ would lie in the finite union of the translates $j(P_1, P_2) + \Gamma$, $0 \le j < n$, a proper closed subset. So no $(nP_1, nP_2)$ lies on an isogeny curve, and $nP_i \ne O_i$. Theorem~\ref{thm:threshold} with $k = F = \Q$ and a rational $\varepsilon' > 0$ with $\varepsilon'(\hh(P_1) + \hh(P_2)) \le 2\varepsilon$, chosen using an explicit upper bound for $\hh(P_i)$, gives the claim. (For curves not isogenous over $\bar\Q$, Theorem~\ref{thm:main} suffices.)
+
+(b) The closure of the multiples is a proper algebraic subgroup of dimension one, so its identity component $\Gamma$ is an elliptic curve through the origin, defined over $\Q$, and it is not an axis since $P_1, P_2$ have infinite order. Let $N_0$ be the index of $\Gamma$ in the closure; the closure is the union of the translates $j(P_1, P_2) + \Gamma$, $0 \le j < N_0$, so $(nP_1, nP_2) \in \Gamma$ exactly when $N_0 \mid n$. For $n = mN_0$, $(nP_1, nP_2) = mT$ with $T = (N_0P_1, N_0P_2) \in \Gamma(\Q)$ of infinite order, and the limit in Theorem~\ref{thm:sharp} gives $\log\gcd(D_{n,1}, D_{n,2})/n^2 \to (\hh(P_1) + \hh(P_2))/\delta(\Gamma)$. For $N_0 \nmid n$, $(nP_1, nP_2)$ lies on a translate of $\Gamma$ that misses the origin, on which $\hgcd$ is bounded by case~(ii) of the proof of Theorem~\ref{thm:threshold}. Hence the $\limsup$ is as stated.
+\end{proof}
+
+\begin{proof}[Details for Example~\ref{ex:37a}]
+The substitution $x = 4x'$, $y = 4(2y'+1)$ takes $y'^2 + y' = x'^3 - x'$, the curve \texttt{37.a1}, to $E_1$. Here $4a^3 + 27b^2 = -2^8\cdot 37$ and $j(E_1) = 110592/37$ is not an integer, so $E_1$ has no complex multiplication. The map $(x,y) \mapsto (5x, 5\sqrt5\,y)$ is an isomorphism $\phi : E_1 \to E_2$ over $\Q(\sqrt5)$, and the nontrivial automorphism of $\Q(\sqrt5)$ sends $\phi$ to $-\phi$. Since $\Hom_{\bar\Q}(E_1,E_2) = \Z\phi$, no nonzero homomorphism is defined over $\Q$. The point $P = (0,4)$ has $2P = (4,4)$ and $4P = (8,-20)$; by the Nagell--Lutz theorem a torsion point $(x,y)$ with $y \ne 0$ satisfies $y^2 \mid 4a^3 + 27b^2$, and $400 \nmid 2^8\cdot 37$, so $4P$, hence $P$, has infinite order. Theorem~\ref{thm:sharp} with $\deg\phi = 1$ gives the limit $1$.
+\end{proof}
+
+\section{Discussion}\label{sec:discussion}
+\emph{The additive term and the constants.} In Theorem~\ref{thm:main} (where $E_1, E_2$ are not isogenous over $\bar k$), for $\varepsilon < 1$ the term in $\dF(F)$ cannot be dropped: for a prime $p$, the points $P_i$ with $x_i(P_i) = 1/p$ are defined over a field $F$ of degree at most $4$ over $k$, and $\hgcd(P_1, P_2)/(\hh(P_1) + \hh(P_2)) \to 1$ as $p \to \infty$, so in bounded degree the additive term must grow with the discriminant. Since $\dF(F) = O(\log p)$ for these fields (here $F = k(\sqrt{u_1}, \sqrt{u_2})$ with $u_i = p + a_ip^3 + b_ip^4 \in \OO_k$, and the relative discriminant of $k(\sqrt{u_i})/k$ divides $4u_i$), it must grow at least linearly in $\dF(F)$, so the first power of $\dF(F)$ in \eqref{eq:main} cannot be lowered. For $\varepsilon \ge 1$ no such term is needed, since $\hgcd(P_1, P_2) \le \hh(P_1) + \hh(P_2) + O(1)$ with $O(1)$ independent of $F$. The constants $B^*$ and $C^*$ are explicit but enormous: they inherit the towers of exponentials in the functions $G$ and $\mathcal{T}$ of Theorem~\ref{thm:vojta}. Any improvement in the explicit Vojta inequality on surfaces and curves passes directly to Theorem~\ref{thm:main}, since the rest of the argument loses only explicit factors. The polylogarithmic factor $(\log(2[F:\Q]))^{B^*}$ in \eqref{eq:main} enters only through Theorem~\ref{thm:vojta}; neither the bounded-degree conjecture of~\cite{Voj98} nor the family $x_i = 1/p$ above exhibits any growth in $[F:\Q]$ beyond $\dF(F)$. We therefore expect it to be removable with a constant uniform across all degrees (stronger than the bounded-degree form of~\cite{Voj98}).
+
+\begin{conjecture}\label{conj:linear}
+In Theorems~\ref{thm:main} and~\ref{thm:threshold}, the degree factor $(\log(2[F:\Q]))^{B^*}$ can be removed: for every $\varepsilon > 0$ there is a constant $C = C(E_1, E_2, k, \varepsilon) > 0$, independent of $F$, such that
+\[
+\hgcd(P_1, P_2) \;\le\; \varepsilon\bigl(\hh(P_1) + \hh(P_2)\bigr) + C\bigl(1 + \dF(F)\bigr)
+\]
+for every number field $F \supseteq k$ and every pair $(P_1, P_2) \in (E_1(F) \setminus \{O_1\}) \times (E_2(F) \setminus \{O_2\})$ not lying on any isogeny curve $\Gamma$ with $\delta(\Gamma) < 2/\varepsilon$.
+\end{conjecture}
+
+Outside a Zariski-closed exceptional set, Vojta's conjecture for algebraic points~\cite{Voj98} predicts the universal coefficient $1$ on $\dF(F)$ for $h_{E_X}$, hence $2$ for $\hgcd$. Because removing the exceptional set replaces the surface bound by curve bounds whose constants depend on the geometry of the components of $Z$, we leave the coefficient $C$ in Conjecture~\ref{conj:linear} dependent on $E_1, E_2, k$ and $\varepsilon$.
+
+\emph{Isogenous curves and higher dimension.} For isogenous curves the optimal constant $\varepsilon_0(E_1, E_2)$ is a finite computation in the isogeny class. It is $1$ for $E \times E$, so there the trivial bound is sharp; in general it need not be attained on a graph (Section~\ref{sec:main}). Since $\delta(\Gamma) = \Gamma \cdot (\{O_1\} \times E_2 + E_1 \times \{O_2\})$, the gain over the trivial bound is governed by the least intersection number of an isogeny curve with the two axes: $\varepsilon_0(E_1, E_2) = 2/\min_\Gamma \Gamma \cdot (\{O_1\} \times E_2 + E_1 \times \{O_2\})$. Because translates missing the origin have bounded gcd height and blowups of higher-dimensional abelian varieties at the origin still have effective canonical divisor, we expect the same translate-free elliptic-curve classification to hold for products of arbitrarily many elliptic curves (and, more generally, for a polarized abelian variety $(A, L)$ with $\Gamma \cdot L$ bounded in terms of $1/\varepsilon$).
+
+\begin{conjecture}\label{conj:higher}
+Let $E_1, \dots, E_m$ ($m \ge 3$) be elliptic curves over $k$ given by \eqref{eq:weier}, and for $P_i \in E_i(F) \setminus \{O_i\}$ put
+\[
+\hgcd(P_1, \dots, P_m) := \frac{1}{[F:\Q]} \sum_{w \in M_F^0} \min_{1 \le i \le m} \log^+\nw{x_i(P_i)}.
+\]
+Then for every $\varepsilon > 0$ and every $r \ge 1$ there is a constant $C_r = C_r(E_1, \dots, E_m, k, \varepsilon) > 0$ such that
+\[
+\hgcd(P_1, \dots, P_m) \;\le\; \varepsilon\sum_{i=1}^m \hh(P_i) + C_r\bigl(1 + \dF(F)\bigr)
+\]
+for all $F \supseteq k$ with $[F:k] \le r$ and all $(P_1, \dots, P_m) \in \prod_{i=1}^m (E_i(F) \setminus \{O_i\})$ not lying on any of the finitely many elliptic curves $\Gamma \subset (E_1 \times \dots \times E_m)_{\bar k}$ through $(O_1, \dots, O_m)$ with all projections $\alpha_i := \pi_i|_\Gamma$ nonzero and $\delta(\Gamma) := \sum_{i=1}^m \deg\alpha_i < 2/\varepsilon$. In particular, neither translates nor higher-dimensional abelian subvarieties belong to the exceptional set, and the bound holds for all $r \ge 1$ with no exceptional set if and only if $\varepsilon \ge \max_\Gamma 2/\delta(\Gamma)$ (with the maximum set to $0$ if no such $\Gamma$ exists).
+\end{conjecture}
+
+\emph{The Ailon--Rudnick question.} Problem~225* in the \emph{EMS Newsletter}~\cite{Sil20} also asks for the elliptic analogue of the Ailon--Rudnick question; see also~\cite[Conj.~10]{Sil05}. Our methods give upper bounds only and say nothing about it.
+
+\begin{question}[Silverman~\cite{Sil20}]\label{q:AR}
+Let $E_1, E_2$ be elliptic curves over $\Q$ given by \eqref{eq:weier}, and let $P_i \in E_i(\Q)$ be points such that the multiples of $(P_1, P_2)$ are Zariski dense in $E_1 \times E_2$, with $D_{n,i}$ as in Corollary~\ref{cor:eds}. Is $\gcd(D_{n,1}, D_{n,2}) = \gcd(D_{1,1}, D_{1,2})$ for infinitely many $n \ge 1$?
+\end{question}
+
+\clearpage
+\appendix
+\section{The formal statement of the explicit Vojta inequality}\label{app:formal}
+Theorem~\ref{thm:vojta} is the proposition \texttt{vojtaExplicit} $=$ \texttt{VojtaExplicitWith fiveExponentials threeFold} in the file \texttt{VojtaConjecture.lean} of~\cite{Alp26}, one of the two conjuncts of the proposition \texttt{Statement} of that file. The table lists the correspondence.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.52\textwidth}p{0.42\textwidth}@{}}
+\toprule
+\texttt{VojtaConjecture.lean} & this paper \\
+\midrule
+\texttt{Variety k}, \texttt{V.Point F} & $V$ as in Section~\ref{sec:presentation}, $V(F)$ \\
+\texttt{Place F}, \texttt{w.norm}, \texttt{w.logNorm} & $M_F$, $\nw{\cdot}$, $\log N(w)$ \\
+\texttt{w.bound N} & $\bw(N)$ \\
+\texttt{logRoot F} & $\dF(F)$ \\
+\texttt{tower}, \texttt{fiveExponentials}, \texttt{threeFold} & $\operatorname{tw}$, $G$, $\mathcal{T}$ \\
+\texttt{K.IsCanonical}, \texttt{D.IsNormalCrossings}, \texttt{A.IsBig} & the standing hypotheses of Section~\ref{sec:presentation} \\
+\texttt{Data K D A g} & presentation of size $g$ (Definition~\ref{def:presentation}) \\
+\texttt{Atlas} (\texttt{U}, \texttt{t}, \texttt{base}, \texttt{covers}, \texttt{coordinates}, \texttt{ne\_zero}, \texttt{generates}, \texttt{independent}), \texttt{Data.nonempty} & Definition~\ref{def:presentation}(i), (ii) \\
+\texttt{Divisor.IsBigBy m $\sigma$} & Definition~\ref{def:presentation}(v) \\
+\texttt{AlgOfSize g $\tau$ f}, \texttt{Bounded} & the size condition in Definition~\ref{def:presentation} \\
+\texttt{Data.exceptional e} & $Z_\Delta(e)$ \\
+\texttt{HasModulus atlas E f l M N} & $\lambda = $ the local height \texttt{l} has modulus $N$ at level $M$ for $\Xi$ \\
+\texttt{Data.IsModulus e $\varepsilon$ lK lD lA N} & common modulus $N$ at level $e!$, plus a clause void for $\varepsilon \le 1$ \\
+\texttt{l.height P / finrank $\Q$ k} & $h_\lambda(P)$ \\
+\texttt{l.truncatedCount P S / finrank $\Q$ k} & $N^{(1)}_S(\lambda, P)$ \\
+\texttt{w.LiesOver v} & $w \mid v$ \\
+\texttt{weilTerm S $\varepsilon$ N} & $W$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Four remarks on the translation. First, \texttt{LocalHeight.height} divides by $[F:k]$ and \texttt{Inequality} divides again by $[k:\Q]$, which gives our normalization by $[F:\Q]$. Second, the inequality clauses of \texttt{VojtaExplicitWith} hold for every presentation and every $N$ satisfying \texttt{IsModulus}, whose clauses \texttt{HasModulus} are two-sided bounds exactly as in Definition~\ref{def:modulus}. Third, \texttt{IsModulus} has a fourth clause, a lower bound for $h_{\lambda_A}$, guarded by the hypothesis $1 < \varepsilon$; since we always take $\varepsilon \le 1$, it is void. Fourth, \texttt{height} in~\cite{Alp26} is a finite-support sum, which is $0$ when the support is infinite; Definition~\ref{def:modulus} requires finite support, so $h_\lambda$ agrees with \texttt{height}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:present}]
+Let $V \subset \PP^n_k$ have homogeneous prime ideal $I$. For a form $\Theta_0$ of positive degree not in $I$, the chart $U = V \cap \{\Theta_0 \ne 0\}$ is affine with coordinate ring $(k[X]/I)_{(\Theta_0)}$, which is generated by the nonzero ratios $X^\alpha/\Theta_0$ with $|\alpha| = \deg \Theta_0$; taking these (with a nonzero integral primitive element of $k$, padded with $1$ so all charts have a common coordinate count $s$) as the coordinates $t$ makes condition (i) of Definition~\ref{def:presentation} automatic.
+
+\emph{The presentation.} Enumerate tuples of forms $\Theta_0, \dots, \Theta_q$ and candidate rational functions $\kappa_i, h_i, \ell_i, \varphi, \sigma_j$ by degree and coefficient size. Each condition of Definition~\ref{def:presentation} is decided in finite time by ideal membership, saturation, elimination or primary decomposition~\cite{GTZ88, GP08}: the cover by a relation $X_a^r \equiv \sum_j C_{j,a}\Theta_j \pmod I$ for each $a$; a local equation by comparing divisors on the chart; the canonical form by writing $\varphi\,d\tau_1\wedge\dots\wedge d\tau_d$ in a local basis of $\Omega^d$ on a cover of each chart by Jacobian minors and testing that the coefficient, divided by $\kappa_i$, is a unit; the sections by testing $\sigma_j \ell_i^m \in \OO(U_i)$; algebraic independence by an elimination ideal; and the integer relations $H(f,\tau) = 0$ by elimination followed by a norm from $k(\tau)$ to $\Q(\tau)$. A valid choice exists, so the search stops. When $A$ is effective, $1$ is a section of every $mA$, and the algebra $\bigcup_m H^0(V, mA)$ has transcendence degree $d$ because $A$ is big; so we may take $\sigma_0 = 1$.
+
+\emph{The chart rule.} Given $P$ and $w$, pick $a$ with $\nw{X_a(P)}$ maximal. Dividing the cover relation by $X_a^r$ gives $\sum_j c_{j,a}(\Theta_j/X_a^{\deg \Theta_j}) = 1$ with coefficients polynomial in the ratios $X_b/X_a$, all of norm at most $1$. So some $\Theta_j/X_a^{\deg \Theta_j}$ is bounded below at $w$, by $\bw(d_c)^{-1}$ at finite places and by $((q+1)L_cH_c)^{-d_w}$ at archimedean ones, where $d_c$, $L_c$, $H_c$ bound the denominators, number of terms and archimedean sizes of the coefficients. Every coordinate of $U_j$ (including the primitive element of $k$) is then at most $\bw(M_0)$ for an explicit $M_0$.
+
+\emph{The modulus.} On $U_i \cap U_j$ the ratio $e_i/e_j$ of local equations of $\Xi$ is a unit, and it and its inverse are explicit polynomials $\Phi_{ij}$, $\Psi_{ij}$ in $t_i, t_j$. If the coordinates of $P$ on $U_i$ are at most $\bw(M)$ and those on $U_j$ at most $\bw(M_0)$, the triangle and ultrametric inequalities bound $\nw{\Phi_{ij}(P)}$ and $\nw{\Psi_{ij}(P)}$ by $\bw(N_{ij}(M))$, where $N_{ij}(M)$ is the product of $d_\Phi L_\Phi \lceil H_\Phi\rceil (MM_0)^{\deg\Phi}$ over $\Phi \in \{\Phi_{ij}, \Psi_{ij}\}$; here $d_\Phi$ is a common denominator of the coefficients of $\Phi$, $L_\Phi$ its number of monomials, $H_\Phi$ the largest archimedean absolute value of a coefficient, and $\deg\Phi$ its total degree. Since $\lambda_{\Xi,w}(P) + \log\nw{e_i(P)} = \log\nw{(e_i/e_j)(P)}$ for the least admissible $j$, the product $N(M)$ of the $N_{ij}(M)$ over all pairs $(i, j)$ and over $\Xi \in \{K, D, A\}$ is a common modulus at level $M$ for the three local heights. Finally, for fixed $P \notin \Supp \Xi$, each $e_i(P)$ with $P \in U_i$ lies in $F^\times$, so $\nw{e_i(P)} = 1$ for all but finitely many $w$; since there are finitely many charts, $\lambda_{\Xi,w}(P) = 0$ for all but finitely many $w$, and $\lambda_\Xi$ is a local height.
+\end{proof}
+
+\section{Explicit charts on the blowup}\label{app:charts}
+
+This appendix proves Proposition~\ref{prop:X}. Throughout, $E_i$ is given by \eqref{eq:weier} in homogeneous coordinates $[X_i : Y_i : Z_i]$, with $O_i = [0:1:0]$, $\varpi_i = X_i/Y_i$ and $s_i = Z_i/Y_i$.
+
+\subsection{The embedding}
+Index the eight sections in $S_8$ as
+\[
+Z_1Z_2,\ X_1Z_2,\ Y_1Z_2,\ Z_1X_2,\ X_1X_2,\ Y_1X_2,\ Z_1Y_2,\ X_1Y_2,
+\]
+and let $W_{ZZ}, W_{XZ}, \dots, W_{XY}$ be the corresponding coordinates on $\PP^7$. Since $S_8$ generates $\mathcal I_{(O_1,O_2)}\otimes\mathcal L$, the blowup $X$ is the closure of the graph of $(P_1,P_2) \mapsto [s(P_1,P_2)]_{s \in S_8}$ in $\PP^2 \times \PP^2 \times \PP^7$~\cite[II.7.13]{Har77}, embedded in $\PP^{71}$ by the Segre map. Its ideal is obtained from the two Weierstrass equations, the Segre relations and the minors $s\,W_{s'} - s'\,W_s$, saturated with respect to $S_8$. On $E_X$ all $W_s$ vanish except $W_{XY}$ and $W_{YX}$, and $[W_{XY} : W_{YX}] = [\varpi_1 : \varpi_2]$.
+
+\subsection{Five charts}
+Put $H_i := Y_i(Y_i^2 - b_iZ_i^2)$. On $E_i$ the equation reads $Z_i(Y_i^2 - b_iZ_i^2) = X_i(X_i^2 + a_iZ_i^2)$, which gives two facts, valid for all $a_i, b_i$:
+\begin{enumerate}[label=(F\arabic*)]
+\item $E_i = \{Z_i \ne 0\} \cup \{H_i \ne 0\}$, because $Z_i = 0$ only at $O_i$, where $H_i = 1$;
+\item on $\{H_i \ne 0\}$ the function $\varpi_i$ has divisor exactly $O_i$: if $X_i = 0$ then $Z_i(Y_i^2 - b_iZ_i^2) = 0$, which forces $Z_i = 0$.
+\end{enumerate}
+Define five forms of degree $3$ in the Segre coordinates,
+\[
+\Theta_0 = Z_1^3Z_2^3W_{ZZ}^3,\quad \Theta_1 = Z_1^3H_2W_{ZY}^3,\quad \Theta_2 = H_1Z_2^3W_{YZ}^3,\quad \Theta_3 = H_1H_2W_{XY}^3,\quad \Theta_4 = H_1H_2W_{YX}^3,
+\]
+and let $U_j = X \cap \{\Theta_j \ne 0\}$, with coordinates $t_j$ the nonzero degree-zero ratios $\mathbf{Z}^\alpha/\Theta_j$, where $\mathbf{Z}^\alpha$ runs over the monomials of degree $3$ in the Segre coordinates, together with a nonzero integral primitive element of $k$.
+
+\begin{proof}[Proof of Proposition~\ref{prop:X}, the presentation]
+\emph{Cover.} Let $Q \in X$ lie over $(P_1, P_2)$. If $P_1 \ne O_1$ and $P_2 \ne O_2$ then $Q \in U_0$. If $P_1 \ne O_1 = P_2$, then $Z_1 \ne 0$, $H_2(O_2) = 1$ and $W_{ZY}(Q) \ne 0$, so $Q \in U_1$; symmetrically $Q \in U_2$ if $P_1 = O_1 \ne P_2$. If $Q \in E_X$, then $H_1 = H_2 = 1$ and one of $W_{XY}, W_{YX}$ is nonzero, so $Q \in U_3 \cup U_4$.
+
+\emph{Local equations.} With $D = 0$ take $h_j = 1$. The charts $U_0, U_1, U_2$ miss $E_X$, so $\kappa_0 = \kappa_1 = \kappa_2 = 1$. On $U_3$ one has $\varpi_2 = \varpi_1 W_{YX}/W_{XY}$, and $W_{XY} \ne 0$ excludes the strict transform of $O_1 \times E_2$; by (F2), $\operatorname{div}(\varpi_1) = E_X$ on $U_3$, so $\kappa_3 = \varpi_1$, and symmetrically $\kappa_4 = \varpi_2$. For $A$, (F2) gives $\ell = (1, \varpi_2, \varpi_1, \varpi_1\varpi_2, \varpi_1\varpi_2)$.
+
+\emph{Canonical form.} The differentials $\omega_i = dx_i/(2y_i)$ have no zeros or poles on $E_i$, and $\varphi\,dx_1\wedge dx_2 = 4\pi^*(\omega_1\wedge\omega_2)$ with $\varphi = 1/(y_1y_2)$. Near $O_i$, $\omega_i$ is a unit times $d\varpi_i$; on $U_3$, writing $\varpi_2 = \varpi_1v$, $\pi^*(\omega_1\wedge\omega_2)$ is a unit times $\varpi_1\,d\varpi_1\wedge dv$, whose divisor is $E_X$. Hence $\operatorname{div}(\varphi\,dx_1\wedge dx_2) = E_X$.
+
+\emph{Sections.} Take $m = 2$ and $\sigma = (1, x_1, x_2)$. On $U_1$, $x_2\varpi_2^2 = X_2^3/(Y_2^2Z_2) = 1 - a_2\varpi_2s_2 - b_2s_2^2$ is regular, and similarly on the other charts, so $\operatorname{div}(\sigma_j) + 2A \ge 0$.
+
+\emph{Size.} Every listed function is algebraic over $\Q(x_1, x_2)$; taking norms from $k(x_1,x_2)$ to $\Q(x_1,x_2)$ and clearing denominators gives the integer relations, whose degrees and coefficient sums give $g$.
+\end{proof}
+
+\subsection{The moduli}
+Only the explicitness of the constants below matters; we do not optimize them.
+Let $\bar a_i, \bar b_i$ be as in Proposition~\ref{prop:X}, and fix a chart $U_j$, a place $w$ and a point $Q \in U_j(F)$ whose coordinates satisfy $\nw{t_{j,l}(Q)} \le \bw(M)$.
+
+\emph{The modulus for $\lambda_E$.} Use the frames $\rho = Z_1Z_2, Z_1Y_2, Y_1Z_2, Y_1Y_2, Y_1Y_2$ on $U_0, \dots, U_4$. On each chart both $S_9/\rho$ and $S_8/(\kappa_j\rho)$ contain the constant $1$, so both maxima in \eqref{eq:lambdaE} are at least $1$. Every element of these sets is a combination of at most four coordinates in $t_j$ with coefficients among $1, -b_1, -b_2, b_1b_2$; for instance on $U_3$, $f_1f_2/(Y_1Y_2) = f_1(Y_1^2 - b_1Z_1^2)f_2(Y_2^2 - b_2Z_2^2)W_{XY}^3/\Theta_3$ with $f_i \in \{Z_i, X_i, Y_i\}$, and $s/(X_1Y_2) = W_s/W_{XY} = H_1H_2W_sW_{XY}^2/\Theta_3$ for $s \in S_8$. The ultrametric and triangle inequalities bound both maxima by $\bw(N_K(M))$ with $N_K(M) = (1+\bar b_1)(1+\bar b_2)M$, so $|\lambda_{E,w}(Q) + \log\nw{\kappa_j(Q)}| \le \log\bw(N_K(M))$.
+
+\emph{The modulus for $\lambda_A$.} It suffices to treat each factor $\lambda_{O_i,w} = \frac12\log\max(1, \nw{x_i})$. Over $\{Z_i \ne 0\}$ the local equation is $1$ and $x_i$ is a coordinate combination, so $0 \le \lambda_{O_i,w} \le \frac12\log\bw((1+\bar b_{3-i})M)$ (and $\frac12\log\bw(M)$ at finite places, since $b_{3-i} \in \OO_k$). Over $\{H_i \ne 0\}$ the local equation is $\varpi_i$; with $u_i := \varpi_i^2x_i = 1 - a_i\varpi_is_i - b_is_i^2$,
+\[
+\lambda_{O_i,w} + \log\nw{\varpi_i} = \tfrac12\log\max\bigl(\nw{\varpi_i^2}, \nw{u_i}\bigr).
+\]
+The function $\eta_i = Y_i^3/H_i = (1 - b_is_i^2)^{-1}$ is regular there, and squaring $1 - b_is_i^2 - u_i = a_i\varpi_is_i$ gives the identity
+\begin{equation}\label{eq:unit}
+1 = \mu_1u_i + \mu_2\varpi_i^2, \qquad \mu_1 = \eta_i^2(1 + a_i\varpi_is_i - b_is_i^2), \quad \mu_2 = \eta_i^2a_i^2s_i^2.
+\end{equation}
+On $U_3$ and $U_4$ the functions $\varpi_i$, $s_i$ and $\eta_i$ are combinations of at most four, four and two coordinates, so $|\varpi_i|_w, |s_i|_w \le (1+\bar b_i)(1+\bar b_{3-i})M$ and $|\eta_i|_w \le (1+\bar b_{3-i})M$ (smaller on $U_1, U_2$), and $|\mu_1|_w + |\mu_2|_w \le L_i := (1+\bar a_i)^2(1+\bar b_i)^3(1+\bar b_{3-i})^4M^4$. Evaluating \eqref{eq:unit} at $Q$ therefore bounds $\max(\nw{\varpi_i^2}, \nw{u_i})$ below by $\bw(M^4)^{-1}$ at finite places and by $L_i^{-d_w}$ at archimedean places, and the coordinate bounds above bound it above by $\bw(M^4)$ at finite places and by $L_i^{d_w}$ at archimedean places. Each of the two resulting bounds carries the factor $\frac12$, so $|\lambda_{A,w}(Q) + \log\nw{\ell_j(Q)}|$ is at most $\frac12\log\bw(L_1L_2)$ at archimedean places and $\log\bw(M^4)$ at finite places. Since $L_1L_2 \le N_A(M)^2$ and $M^4 \mid N_A(M)$, it is at most $\log\bw(N_A(M))$. Since $N_K(M) \mid N_A(M)$, the three local heights have the common modulus $N_A(M)$. \qed
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author in a continuous critical dialogue, variously with Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{99}
+
+\bibitem{Alp26} L.~Alp\"oge and an anonymous collaborator, \texttt{statements\_only.tar.gz}: Lean~4 statements of 41 results, among them \texttt{VojtaConjecture.lean} (statements only; the proofs are not yet public), posted December 7, 2026 (SHA-256 \texttt{8320c39d8c43ba74\allowbreak d4ba5d3b2e3bb87a\allowbreak 6340764d1c2e5d92\allowbreak 3d3f99f848636796}), \url{https://alpo.ge/statements_only.tar.gz}
+
+\bibitem{Alp26x} L.~Alp\"oge and an anonymous collaborator, unpublished announcement of the results of~\cite{Alp26}, post on X, December 7, 2026, \url{https://x.com/__alpoge__/status/2130080183470411888}
+
+\bibitem{BCT24} F.~Barroero, L.~Capuano and A.~Turchet, \emph{Greatest common divisor results on semiabelian varieties and a conjecture of Silverman}, Res. Number Theory \textbf{10} (2024), Paper No.~17.
+
+\bibitem{BCZ03} Y.~Bugeaud, P.~Corvaja and U.~Zannier, \emph{An upper bound for the G.C.D. of $a^n-1$ and $b^n-1$}, Math. Z. \textbf{243} (2003), 79--84.
+
+\bibitem{CZ05} P.~Corvaja and U.~Zannier, \emph{A lower bound for the height of a rational function at $S$-unit points}, Monatsh. Math. \textbf{144} (2005), 203--224.
+
+\bibitem{Fal83} G.~Faltings, \emph{Endlichkeitss\"atze f\"ur abelsche Variet\"aten \"uber Zahlk\"orpern}, Invent. Math. \textbf{73} (1983), 349--366; Erratum, ibid. \textbf{75} (1984), 381.
+
+\bibitem{GHT18} D.~Ghioca, L.-C.~Hsia and T.~J.~Tucker, \emph{A variant of a theorem by Ailon--Rudnick for elliptic curves}, Pacific J. Math. \textbf{295} (2018), 1--15.
+
+\bibitem{GTZ88} P.~Gianni, B.~Trager and G.~Zacharias, \emph{Gr\"obner bases and primary decomposition of polynomial ideals}, J. Symbolic Comput. \textbf{6} (1988), 149--167.
+
+\bibitem{GP08} G.-M.~Greuel and G.~Pfister, \emph{A Singular Introduction to Commutative Algebra}, 2nd ed., Springer, Berlin, 2008.
+
+\bibitem{Gri20} N.~Grieve, \emph{Generalized GCD for toric Fano varieties}, Acta Arith. \textbf{195} (2020), 415--428.
+
+\bibitem{Har77} R.~Hartshorne, \emph{Algebraic Geometry}, Grad. Texts in Math. \textbf{52}, Springer, New York, 1977.
+
+\bibitem{HL22} K.~Huang and A.~Levin, \emph{Greatest common divisors and an unlikely intersection type conjecture}, preprint, arXiv:2207.14432, 2022, \url{https://arxiv.org/abs/2207.14432}
+
+\bibitem{Lev19} A.~Levin, \emph{Greatest common divisors and Vojta's conjecture for blowups of algebraic tori}, Invent. Math. \textbf{215} (2019), 493--533.
+
+\bibitem{MW90} D.~Masser and G.~W\"ustholz, \emph{Estimating isogenies on elliptic curves}, Invent. Math. \textbf{100} (1990), 1--24.
+
+\bibitem{Mum70} D.~Mumford, \emph{Abelian Varieties}, Tata Inst. Fund. Res. Stud. Math. \textbf{5}, Oxford Univ. Press, London, 1970.
+
+\bibitem{RV20} M.~Ru and P.~Vojta, \emph{A birational Nevanlinna constant and its consequences}, Amer. J. Math. \textbf{142} (2020), 957--991.
+
+\bibitem{Ser79} J.-P.~Serre, \emph{Local Fields}, Grad. Texts in Math. \textbf{67}, Springer, New York, 1979.
+
+\bibitem{Sil92} A.~Silverberg, \emph{Fields of definition for homomorphisms of abelian varieties}, J. Pure Appl. Algebra \textbf{77} (1992), 253--262.
+
+\bibitem{Sil90} J.~H.~Silverman, \emph{The difference between the Weil height and the canonical height on elliptic curves}, Math. Comp. \textbf{55} (1990), 723--743.
+
+\bibitem{Sil04} J.~H.~Silverman, \emph{Common divisors of elliptic divisibility sequences over function fields}, Manuscripta Math. \textbf{114} (2004), 431--446.
+
+\bibitem{Sil05} J.~H.~Silverman, \emph{Generalized greatest common divisors, divisibility sequences, and Vojta's conjecture for blowups}, Monatsh. Math. \textbf{145} (2005), 333--350.
+
+\bibitem{Sil09} J.~H.~Silverman, \emph{The Arithmetic of Elliptic Curves}, 2nd ed., Grad. Texts in Math. \textbf{106}, Springer, Dordrecht, 2009.
+
+\bibitem{Sil20} J.~H.~Silverman, \emph{Problem 225*: A problem in (ostensibly elementary) number theory}, Eur. Math. Soc. Newsl. \textbf{115} (2020), 47--48 (in: Solved and Unsolved Problems, 45--52).
+
+\bibitem{Voj87} P.~Vojta, \emph{Diophantine Approximations and Value Distribution Theory}, Lecture Notes in Math. \textbf{1239}, Springer, Berlin, 1987.
+
+\bibitem{Voj98} P.~Vojta, \emph{A more general $abc$ conjecture}, Internat. Math. Res. Notices \textbf{1998}, no.~21, 1103--1116.
+
+\bibitem{WY21} J.~T.-Y.~Wang and Y.~Yasufuku, \emph{Greatest common divisors of integral points of numerically equivalent divisors}, Algebra Number Theory \textbf{15} (2021), 287--305.
+
+\bibitem{Xia24} Z.~Xiao, \emph{Greatest common divisors for polynomials in almost units and applications to linear recurrence sequences}, Math. Z. \textbf{306} (2024), Paper No.~61.
+
+\bibitem{Yas11} Y.~Yasufuku, \emph{Vojta's conjecture on blowups of $\mathbb{P}^n$, greatest common divisors, and the $abc$ conjecture}, Monatsh. Math. \textbf{163} (2011), 237--247.
+
+\end{thebibliography}
+
+\end{document}
