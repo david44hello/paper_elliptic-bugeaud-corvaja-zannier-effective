@@ -140,8 +140,19 @@ review:
   reviewers:
   - Google Gemini
   notes: >-
-    Pending independent statement audit and cold verification receipts (cold build, PrintAxioms,
-    kernel replay, and sandboxed lake comparator).
+    Independent statement audit and cold verification passed on Freeze #1 commit c04fc3a4 (tree
+    89e15217; zero code authored by verifier; all 14 tracked .lean files, comparator.json,
+    CLAIM_MAP.tsv, AUDIT.md, scripts, and manifests carry over byte-identically into Row-1):
+    cold scripts/check.sh PASS (3,495 / 3,491 jobs, 0 errors and 0 warnings across all 12
+    zero-sorry proof modules; 10 mapped declarations across 5 rows, AUDIT.md exact match),
+    PrintAxioms.lean 2/2 and full public-theorem probe 14/14 strictly on [propext,
+    Classical.choice, Quot.sound], 7/7 independent kernel replay PASS on 60,736-record export
+    (SHA-256 4aaa967cfd49cd0f..., including leanchecker olean replay across 10 modules + 1 empty
+    parent, leanchecker, leanchecker-paranoid, lean4lean 60,733, bundled nanoda 62,922, con-leche
+    --verified 60,736, con-ron --verified 60,736, and standalone nanoda 0.4.32 62,922), and 4/4
+    sandboxed bwrap lake comparator PASS across both targets (standard, external nanoda 0.4.32,
+    --paranoid 59,359 decls across all 6 kernels, and negative control rejecting mutated
+    localCoeff).
 alignment:
   namespace: EllipticGCD
   statements:
