@@ -2,7 +2,9 @@
 
 **Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
 **Version:** 2.04 (First version: December 10, 2026)  
-**Zenodo DOI:** [https://doi.org/10.5281/zenodo.25027275](https://doi.org/10.5281/zenodo.25027275)
+**Zenodo DOI (v2.04):** [https://doi.org/10.5281/zenodo.25027275](https://doi.org/10.5281/zenodo.25027275)  
+**Zenodo DOI (all versions):** [https://doi.org/10.5281/zenodo.25027274](https://doi.org/10.5281/zenodo.25027274)  
+**Hexagon Math:** [https://hexagonmath.org/2612.01095](https://hexagonmath.org/2612.01095)
 
 ## Abstract
 
