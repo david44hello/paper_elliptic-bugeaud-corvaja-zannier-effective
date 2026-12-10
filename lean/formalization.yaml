@@ -1,0 +1,170 @@
+version: v0.4
+project:
+  name: >-
+    Exceptional-Divisor Height Comparison (Lemma 3.1) and Uniform Rational-Function GCD Height
+    Comparison (Section 5) for Elliptic Curves over Number Fields
+  description: >-
+    A Lean 4.35.0 formalization of the two core unconditional height-comparison theorems and
+    supporting algebraic/chart lemmas from "The elliptic Bugeaud-Corvaja-Zannier bound holds
+    effectively" (Dave Goel, v2.04, 19 pp.). The standalone Mathlib-only Palomar challenge
+    (lean/RegistryChallenge.lean, 87 lines, 2 deliberate statement-side sorry placeholders)
+    compares two 100% unconditional theorems strictly on Lean's three standard axioms (propext,
+    Classical.choice, Quot.sound): (1) EllipticGCD.exceptional_height_comparison (Lemma 3.1
+    complete): exact finite-place identity, archimedean local bounds with a strictly sharper
+    coefficient error log(1 + v(a) + v(b)), and global height inequalities gcdHeight P Q <=
+    2 * exceptionalHeight P Q <= min(h(P.x) + coeffHeight P, h(Q.x) + coeffHeight Q) for integral
+    short Weierstrass points over any number field; and (2) EllipticGCD.rational_height_comparison
+    (Section 5, eq. (5.1) behind Theorem 1.2): uniform finite-gcd height comparison
+    |h_gcd(z_1, z_2) - h_fin(x)| <= C over every number field extension F/k and parameter away from
+    poles for coprime-denominator degree-difference-one rational maps. Unconditional companion
+    modules under lean/EllipticGCD/ also prove exact base-field descent and implication to the
+    printed Lemma 3.1 archimedean constant (Archimedean.lean), explicit non-archimedean local error
+    (4d + 2) log D (Rational.lean), homogeneous Weierstrass chart cover and explicit Bezout modulus
+    identity (Charts.lean, Proposition 3.3 / Appendix B core), and the Example 1.4 affine
+    equivalence over Q(sqrt 5) and F_3 point counts (Twist.lean). A separate isolated companion
+    module (EllipticGCD/Companion/Vojta.lean, never imported by EllipticGCD.lean,
+    RegistryChallenge.lean, or RegistrySolution.lean) restates the UNREFEREED statements-only
+    explicit Vojta inequality of Alpoge and an anonymous collaborator (December 7, 2026) as an
+    explicit named Prop hypothesis (zero Lean axioms) and proves its zero-boundary specialization.
+    Theorems 1.1, 1.2 (full elliptic isogeny / Neron-Tate / Siegel steps), 1.3, Corollary 1.5,
+    Lemma 2.4, the full five-chart blowup presentation of Proposition 3.3, and Lemmas 4.1-4.2 are
+    NOT formalized in Lean.
+  authors:
+  - Dave Goel
+  license: Apache-2.0
+  responsible_maintainers:
+  - Dave Goel
+classification:
+  arxiv:
+  - math.NT
+  - math.AG
+  msc2020:
+  - 11G50
+  - 11G05
+  - 11J97
+  - 11B37
+  - 14G05
+sources:
+- title: "The elliptic Bugeaud-Corvaja-Zannier bound holds effectively"
+  authors:
+  - Dave Goel
+  id: 10.5281/zenodo.25027274
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25027274
+  relationship: formalizes
+- title: "An upper bound for the G.C.D. of a^n - 1 and b^n - 1"
+  authors:
+  - Yann Bugeaud
+  - Pietro Corvaja
+  - Umberto Zannier
+  id: 10.1007/s00209-002-0449-z
+  type: paper
+  location: https://doi.org/10.1007/s00209-002-0449-z
+  relationship: background
+- title: "Generalized Greatest Common Divisors, Divisibility Sequences, and Vojta's Conjecture for Blowups"
+  authors:
+  - Joseph H. Silverman
+  id: 10.1007/s00605-005-0299-y
+  type: paper
+  location: https://doi.org/10.1007/s00605-005-0299-y
+  relationship: background
+- title: "Greatest common divisors and Vojta's conjecture for blowups of algebraic tori"
+  authors:
+  - Aaron Levin
+  id: 10.1007/s00222-018-0831-z
+  type: paper
+  location: https://doi.org/10.1007/s00222-018-0831-z
+  relationship: background
+- title: "Greatest common divisor results on semiabelian varieties and a conjecture of Silverman"
+  authors:
+  - Fabrizio Barroero
+  - Laura Capuano
+  - Amos Turchet
+  id: 10.1007/s40993-023-00494-2
+  type: paper
+  location: https://doi.org/10.1007/s40993-023-00494-2
+  relationship: background
+status:
+  completeness: partial
+  scope: >-
+    Compares two unconditional theorems in lean/RegistryChallenge.lean (87 lines, 2 deliberate
+    statement-side sorry placeholders) and lean/RegistrySolution.lean:
+    EllipticGCD.exceptional_height_comparison (Lemma 3.1 complete) and
+    EllipticGCD.rational_height_comparison (Section 5 eq. (5.1) uniform rational-function height
+    comparison), supported by 9 unconditional modules under lean/EllipticGCD/ plus root
+    lean/EllipticGCD.lean (12 zero-sorry proof modules total including isolated companion
+    EllipticGCD/Companion/Vojta.lean and RegistrySolution.lean; zero sorry, zero custom Lean
+    axioms, zero native_decide). Unconditional supporting modules also prove Lemma 3.1 base-field
+    descent and printed-bound implication (Archimedean.lean), explicit local error (4d + 2) log D
+    (Rational.lean), homogeneous Weierstrass chart cover and Bezout identity (Charts.lean), and
+    Example 1.4 Q(sqrt 5) twist and F_3 point counts (Twist.lean). Isolated companion
+    EllipticGCD/Companion/Vojta.lean (never imported by EllipticGCD.lean, RegistryChallenge.lean,
+    or RegistrySolution.lean) restates the UNREFEREED Alpoge-anonymous statements-only explicit
+    Vojta inequality as an explicit named Prop hypothesis and proves zero_boundary_bound. Does NOT
+    formalize Theorems 1.1, 1.2 (full elliptic isogeny / Neron-Tate / Siegel steps), 1.3, Corollary
+    1.5, Lemma 2.4, the full five-chart blowup presentation of Proposition 3.3, or Lemmas 4.1-4.2.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    tool_setup: >-
+      Under the author's direction, an OpenAI Codex prover session authored the Lean 4.35.0 proof
+      library (lean/EllipticGCD/) and standalone challenge/solution statements; a Google Gemini
+      coordinating session converted all sources to Lean 4.35 module mode and integrated the pure
+      Apache-2.0 release wrapper, claim maps, audit scripts, and metadata; and an independent
+      Google Gemini verifier session (separate run, zero code authored) audited statements against
+      the frozen v2.04 manuscript and independently verified the cold build, kernel axiom reports,
+      kernel replay, and comparator checks.
+fidelity:
+  divergences: >-
+    (1) Partial paper scope: Theorems 1.1, 1.2 (geometric isogeny identification, Neron-Tate
+    canonical height, and Siegel steps), 1.3, Corollary 1.5, Lemma 2.4, the full five-chart blowup
+    presentation of Proposition 3.3 / Appendix B, and Lemmas 4.1-4.2 are NOT formalized in Lean.
+    (2) Stronger-in-Lean archimedean constant in Lemma 3.1: exceptional_height_comparison proves
+    the sharper archimedean error log(1 + v(a) + v(b)) per curve; Archimedean.lean explicitly
+    proves base-field descent (coefficient_correction_descends) and implication to the printed
+    2 * log(16 * (C_1 * C_2)^(3/2)) bound (arch_local_printed).
+    (3) Stronger-in-Lean generality in Section 5 eq. (5.1): rational_height_comparison omits
+    coprimeness of p_i with q_i (strictly more general since common factors cancel away from poles).
+    (4) Isolated UNREFEREED companion (EllipticGCD/Companion/Vojta.lean, never imported by
+    Comparator or root EllipticGCD.lean): restates the December 7, 2026 statements-only explicit
+    Vojta inequality as an explicit named Prop hypothesis VojtaExplicitAt d and proves
+    zero_boundary_bound conditionally.
+review:
+  status: agent-reviewed
+  reviewers:
+  - Google Gemini
+  notes: >-
+    Pending independent statement audit and cold verification receipts (cold build, PrintAxioms,
+    kernel replay, and sandboxed lake comparator).
+alignment:
+  namespace: EllipticGCD
+  statements:
+  - source: >-
+      Lemma 3.1 (exceptional-divisor height comparison for integral short Weierstrass equations):
+      proves exact finite-place identity 2 * exceptionalLocal = min(log+ |x_1|, log+ |x_2|),
+      archimedean local upper bounds, and global bounds gcdHeight <= 2 * exceptionalHeight <=
+      min(h(x_1) + coeffHeight(P), h(x_2) + coeffHeight(Q)) over any number field.
+    lean: EllipticGCD.exceptional_height_comparison
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional pure-Mathlib theorem; proved in EllipticGCD.Paper.Statements via Local and
+      Global (with base-field descent and implication to the printed constant proved in
+      EllipticGCD.Proofs.Archimedean).
+  - source: >-
+      Section 5, eq. (5.1) behind Theorem 1.2 (uniform rational-function finite-gcd height
+      comparison): for degree-difference-one rational maps p_i / q_i over a number field k with
+      coprime denominators q_1, q_2, produces a single constant C uniform across all number field
+      extensions F/k and points x away from poles bounding |h_gcd(z_1, z_2) - h_fin(x)| <= C.
+    lean: EllipticGCD.rational_height_comparison
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Unconditional pure-Mathlib theorem; proved in EllipticGCD.Proofs.RationalGlobal via Bezout
+      witnesses, denominator clearing, and the product formula.
